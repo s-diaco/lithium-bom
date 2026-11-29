@@ -1363,7 +1363,7 @@ msgstr "از همکاران سیستم خارج شدید."
 
 #, python-format
 msgid "Logged in to SystemGroup as %(username)s."
-msgstr "به‌عنوان %(username)s وارد همکاران سیستم هستید."
+msgstr "با حساب کاربری %(username)s به همکاران سیستم متصل هستید."
 
 msgid ""
 "Log in with your SystemGroup CRM username and password to import BoMs."
