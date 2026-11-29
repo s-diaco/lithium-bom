@@ -1256,7 +1256,7 @@ class SystemGroupAdminGuiTests(TestCase):
         )
         self.assertNotContains(response, "CRM Number StartsWith search")
         self.assertContains(response, "<details")
-        self.assertContains(response, "Select material type")
+        self.assertNotContains(response, "Select material type")
         self.assertContains(response, "sg-load-revisions")
         self.assertContains(response, "sg-import-bom")
         # Cancel (ghost) sits left of Load revisions after Part ID.
@@ -1276,12 +1276,8 @@ class SystemGroupAdminGuiTests(TestCase):
         self.assertIn('dir="ltr"', _input_tag("id_part_id"))
         self.assertIn('dir="ltr"', _input_tag("id_bom_id"))
         self.assertIn('dir="ltr"', _input_tag("id_crm_url"))
-        # Material Type | Part ID in a two-column grid from sm up (not beside buttons).
-        material_idx = html.find('id="id_material"')
-        self.assertGreater(material_idx, 0)
-        self.assertLess(material_idx, part_id_idx)
-        self.assertIn("sm:grid-cols-2", html)
-        self.assertIn("max-w-3xl", html)
+        # Material Type is hidden (auto-inferred from Part ID, with picker fallback).
+        self.assertIn('type="hidden"', _input_tag("id_material"))
         # Login status and Manage link sit together (not opposite edges).
         login_block = html[
             html.find("Logged in to SystemGroup as") : html.find(
@@ -1780,39 +1776,29 @@ class SystemGroupAdminGuiTests(TestCase):
         )
         self.assertTrue(form.is_valid(), form.errors)
 
-    def test_form_requires_material_type(self):
+    def test_form_allows_omitted_material_type(self):
         self.organization.ensure_default_product_types()
         form = SystemGroupBomImportForm(
-            data={"part_id": "1155F229/A2"},
+            data={"part_id": "1155F229", "load_revisions": "1"},
             organization=self.organization,
         )
-        self.assertFalse(form.is_valid())
-        self.assertIn("Select a Material Type.", form.non_field_errors())
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertIsNone(form.cleaned_data["material"])
 
-    def test_form_rejects_empty_material_selection(self):
+    def test_form_allows_empty_material_selection(self):
         form = SystemGroupBomImportForm(
             data={"material": "", "part_id": "1155F229", "load_revisions": "1"},
             organization=self.organization,
         )
-        self.assertFalse(form.is_valid())
-        self.assertIn("Select a Material Type.", form.non_field_errors())
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertIsNone(form.cleaned_data["material"])
 
-    def test_get_shows_material_type_dropdown(self):
+    def test_get_hides_material_type_dropdown(self):
         self.organization.ensure_default_product_types()
-        expected = next(
-            pt.code for pt in self.organization.product_types.all() if pt.has_bom
-        )
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Material Type")
-        self.assertContains(response, 'name="material"')
-        self.assertContains(
-            response, '<option value="" selected>', html=False
-        )
-        self.assertContains(response, f'value="{expected}"', html=False)
-        self.assertNotContains(
-            response, f'<option value="{expected}" selected>', html=False
-        )
+        self.assertNotContains(response, "<select", html=False)
+        self.assertContains(response, 'type="hidden" name="material"', html=False)
 
     def test_post_ambiguous_list_shows_pick_list(self):
         list_json = (FIXTURES / "bom_list.json").read_text(encoding="utf-8")
@@ -2566,3 +2552,222 @@ class SystemGroupNestedBomImportTests(TestCase):
         child = Part.from_part_number(child_pn, self.organization)
         self.assertIsNotNone(child)
         self.assertEqual(child.latest().material, "ink")
+
+    def test_parent_uses_inferred_material_type(self):
+        """Matched parent PNs get their inferred ProductType automatically."""
+        import json
+
+        from bom.constants import NUMBER_SCHEME_INTELLIGENT
+        from bom.models import Organization, PartRevision
+
+        org = Organization.objects.create(
+            name="Intelligent Parent Org",
+            owner=self.user,
+            number_scheme=NUMBER_SCHEME_INTELLIGENT,
+        )
+        org.ensure_default_product_types()
+        leaf_part = Part.objects.create(organization=org, number_item="LEAF-RAW-2")
+        PartRevision.objects.create(
+            part=leaf_part,
+            revision="1",
+            description="Existing leaf",
+            material="no_bom",
+        )
+        for parent_pn, expected_code in (
+            ("KR1001", "ink"),
+            ("1155F229", "with_loi"),
+            ("APA1234", "powder"),
+            ("ABC1234", "no_loi"),
+        ):
+            with self.subTest(parent_pn=parent_pn):
+                payload = json.dumps(
+                    {
+                        "bom_id": "96001",
+                        "parent": {
+                            "part_number": parent_pn,
+                            "revision": "1",
+                            "description": "Inferred parent",
+                        },
+                        "lines": [
+                            {
+                                "part_number": "LEAF-RAW-2",
+                                "quantity": 1,
+                                "revision": "1",
+                                "description": "Leaf",
+                                "reference": "R1",
+                            }
+                        ],
+                    }
+                )
+                result = run_systemgroup_import(
+                    org,
+                    bom_id="96001",
+                    parent_part_number=parent_pn,
+                    parent_revision="1",
+                    json_content=payload,
+                    require_nested_material_selection=True,
+                )
+                self.assertTrue(result.ok, result.errors)
+                parent = Part.from_part_number(parent_pn, org)
+                self.assertIsNotNone(parent)
+                self.assertEqual(parent.latest().material, expected_code)
+
+    def test_unmatched_parent_and_child_raise_selection_required_together(self):
+        """Unmatched parent and nested child are both prompted in one shot."""
+        import json
+
+        from bom.systemgroup.importer import NestedMaterialSelectionRequired
+
+        parent_pn = "500-8897-00"
+        child_pn = "500-8898-00"
+        parent_payload = json.dumps(
+            {
+                "bom_id": "97001",
+                "parent": {
+                    "part_number": parent_pn,
+                    "revision": "1",
+                    "description": "Unmatched parent",
+                },
+                "lines": [
+                    {
+                        "part_number": child_pn,
+                        "quantity": 1,
+                        "revision": "1",
+                        "description": "Unmatched child",
+                        "reference": "X1",
+                    }
+                ],
+            }
+        )
+        list_json = self._list_json(
+            [
+                {
+                    "id": "97002",
+                    "part_number": child_pn,
+                    "revision": "1",
+                    "description": "Unmatched child",
+                    "edit_url": "Edit.aspx?id=97002",
+                }
+            ]
+        )
+        with self.assertRaises(NestedMaterialSelectionRequired) as ctx:
+            run_systemgroup_import(
+                self.organization,
+                bom_id="97001",
+                parent_part_number=parent_pn,
+                parent_revision="1",
+                json_content=parent_payload,
+                list_json=list_json,
+                bom_documents={
+                    "97002": (self._child_json(child_pn, "1"), "application/json"),
+                },
+                require_nested_material_selection=True,
+            )
+        self.assertEqual(
+            [c.part_number for c in ctx.exception.children],
+            [parent_pn, child_pn],
+        )
+        with self.assertRaises(Part.DoesNotExist):
+            Part.from_part_number(child_pn, self.organization)
+
+        result = run_systemgroup_import(
+            self.organization,
+            bom_id="97001",
+            parent_part_number=parent_pn,
+            parent_revision="1",
+            json_content=parent_payload,
+            list_json=list_json,
+            bom_documents={
+                "97002": (self._child_json(child_pn, "1"), "application/json"),
+            },
+            nested_materials={parent_pn: "powder", child_pn: "ink"},
+            require_nested_material_selection=True,
+        )
+        self.assertTrue(result.ok, result.errors)
+        self.assertEqual(
+            Part.from_part_number(parent_pn, self.organization).latest().material,
+            "powder",
+        )
+        self.assertEqual(
+            Part.from_part_number(child_pn, self.organization).latest().material,
+            "ink",
+        )
+
+    def test_view_parent_material_selection_fallback_flow(self):
+        """Admin UI prompts for unmatched new parent material type, then imports."""
+        import json
+
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        self.profile = self.user.bom_profile()
+        self.profile.role = "A"
+        self.profile.systemgroup_username = "sguser"
+        self.profile.systemgroup_password = "sgpassword"
+        self.profile.save()
+        self.organization.systemgroup_import_enabled = True
+        self.organization.systemgroup_crm_base_url = "https://crm.example.com"
+        self.organization.save()
+        self.client.force_login(self.user)
+
+        parent_pn = "500-8899-00"
+        payload = json.dumps(
+            {
+                "bom_id": "98001",
+                "parent": {
+                    "part_number": parent_pn,
+                    "revision": "1",
+                    "description": "Custom parent",
+                },
+                "lines": [
+                    {
+                        "part_number": "200-3333-00",
+                        "quantity": 1,
+                        "revision": "1",
+                        "description": "Existing leaf",
+                        "reference": "R1",
+                    }
+                ],
+            }
+        )
+        upload = SimpleUploadedFile(
+            "parent_only.json",
+            payload.encode("utf-8"),
+            content_type="application/json",
+        )
+        url = reverse("bom:import-systemgroup-bom")
+        resp1 = self.client.post(
+            url,
+            data={
+                "part_id": parent_pn,
+                "parent_part_number": parent_pn,
+                "parent_revision": "1",
+                "bom_id": "98001",
+                "source_file": upload,
+            },
+        )
+        self.assertEqual(resp1.status_code, 200)
+        self.assertContains(resp1, "sg-nested-material-picker")
+        self.assertContains(resp1, parent_pn)
+        html1 = resp1.content.decode("utf-8")
+        self.assertIn('id="sg-import-other-sections" inert aria-disabled="true"', html1)
+        self.assertIn("<fieldset disabled>", html1)
+        details_tag = html1[html1.find("<details") : html1.find(">", html1.find("<details")) + 1]
+        self.assertNotIn(" open", details_tag)
+        with self.assertRaises(Part.DoesNotExist):
+            Part.from_part_number(parent_pn, self.organization)
+
+        resp2 = self.client.post(
+            url,
+            data={
+                "part_id": parent_pn,
+                "parent_part_number": parent_pn,
+                "parent_revision": "1",
+                "bom_id": "98001",
+                "nested_pn": [parent_pn],
+                "nested_material_0": "no_loi",
+            },
+        )
+        self.assertEqual(resp2.status_code, 302)
+        parent = Part.from_part_number(parent_pn, self.organization)
+        self.assertIsNotNone(parent)
+        self.assertEqual(parent.latest().material, "no_loi")

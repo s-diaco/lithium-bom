@@ -2047,6 +2047,88 @@ msgstr ""
 msgid "Back to top"
 msgstr "بازگشت به بالا"
 
+msgid "Pull a PAC Engineering BoM from the on-LAN SystemGroup CRM into Lithium."
+msgstr "وارد کردن BoM محصول از راهکاران"
+
+msgid "Select material type"
+msgstr "انتخاب نوع محصول"
+
+msgid ""
+"The following parts did not match an automatic material type rule. Choose a "
+"material type for each one to continue importing."
+msgstr ""
+"نوع محصول برای این متریال مشخص نشد. برای ادامه دریافت BoM، نوع متریال را "
+"انتخاب کنید."
+
+msgid "Continue import"
+msgstr "ادامه دریافت"
+
+msgid ""
+"Some parts did not match an automatic material type rule. Select a material "
+"type for each part below, then continue."
+msgstr ""
+"انتخاب نوع محصول برای برخی مواد به صورت خودکار قابل تشخیص نیست. از لیست زیر "
+"انتخاب کرده سپس ادامه دهید."
+
+msgid ""
+"Optional offline import. Skips CRM network when provided. Live fetch uses "
+"your SystemGroup login and the organization CRM base URL."
+msgstr ""
+"دریافت آفلاین اختیاری. در صورت ارائه، ارتباط با شبکه CRM انجام نمی‌شود. "
+"دریافت آنلاین از اطلاعات ورود همکاران سیستم و آدرس CRM سازمان استفاده می‌کند."
+
+#, python-format
+msgid "Select a material type for nested child BoM(s): %(pns)s."
+msgstr "نوع ماده را برای BoM(های) فرزند تو در تو انتخاب کنید: %(pns)s."
+
+#, python-format
+msgid "No material type rule matched parent '%(pn)s'; defaulted to '%(mat)s'."
+msgstr ""
+"هیچ قانون نوع ماده‌ای با قطعه والد «%(pn)s» مطابقت نداشت؛ به‌طور پیش‌فرض "
+"«%(mat)s» انتخاب شد."
+
+#, python-format
+msgid ""
+"No material type rule matched nested child '%(pn)s'; defaulted to '%(mat)s'."
+msgstr ""
+"هیچ قانون نوع ماده‌ای با فرزند تو در تو «%(pn)s» مطابقت نداشت؛ به‌طور پیش‌فرض "
+"«%(mat)s» انتخاب شد."
+
+#, python-format
+msgid "CRM BoM list row for '%(pn)s' has no BoM id."
+msgstr "ردیف فهرست BoM در CRM برای «%(pn)s» شناسه BoM ندارد."
+
+#, python-format
+msgid ""
+"Cannot fetch nested BoM %(bom_id)s for '%(pn)s' without a SystemGroup client."
+msgstr ""
+"امکان دریافت BoM تو در تو %(bom_id)s برای «%(pn)s» بدون کلاینت همکاران سیستم "
+"وجود ندارد."
+
+#, python-format
+msgid ""
+"Failed to fetch nested CRM BoM %(bom_id)s for '%(pn)s': %(err)s. Import "
+"aborted; nothing was written."
+msgstr ""
+"دریافت BoM تو در تو %(bom_id)s از CRM برای «%(pn)s» ناموفق بود: %(err)s. "
+"دریافت لغو شد؛ چیزی ذخیره نشد."
+
+#, python-format
+msgid ""
+"Circular BoM dependency while importing nested child '%(pn)s'. Import "
+"aborted; nothing was written."
+msgstr ""
+"وابستگی چرخه‌ای BoM هنگام دریافت فرزند تو در تو «%(pn)s». دریافت لغو شد؛ "
+"چیزی ذخیره نشد."
+
+#, python-format
+msgid ""
+"Nested import of child '%(pn)s' failed: %(err)s. Import aborted; nothing was "
+"written."
+msgstr ""
+"دریافت تو در تو برای فرزند «%(pn)s» ناموفق بود: %(err)s. دریافت لغو شد؛ چیزی "
+"ذخیره نشد."
+
 #~ msgid "Overload Cost"
 #~ msgstr "هزینه سربار"
 

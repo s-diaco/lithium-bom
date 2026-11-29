@@ -2886,9 +2886,8 @@ def import_systemgroup_bom(request):
                 messages.warning(
                     request,
                     _(
-                        "Some nested child BoMs did not match an automatic material "
-                        "type rule. Select a material type for each child below, "
-                        "then continue."
+                        "Some parts did not match an automatic material type rule. "
+                        "Select a material type for each part below, then continue."
                     ),
                 )
             except NestedBomDependencyError as exc:

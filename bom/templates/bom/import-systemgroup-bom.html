@@ -22,7 +22,7 @@
                     {% trans "Pull a PAC Engineering BoM from the on-LAN SystemGroup CRM into Lithium." %}
                 </p>
 
-                <div class="mb-4 flex flex-wrap items-center gap-3">
+                <div class="mb-4 flex flex-wrap items-center gap-3{% if nested_material_required %} opacity-50 pointer-events-none select-none{% endif %}"{% if nested_material_required %} inert aria-disabled="true"{% endif %}>
                     <p class="text-sm text-ink-muted">
                         {% blocktrans with username=profile.systemgroup_username %}Logged in to SystemGroup as {{ username }}.{% endblocktrans %}
                     </p>
@@ -34,9 +34,9 @@
 
                 {% if nested_material_required %}
                     <div class="mb-6 bom-panel-pad border border-amber-300 bg-amber-50" id="sg-nested-material-picker">
-                        <h2 class="mb-2 text-base font-semibold text-ink">{% trans "Select material type for nested child BoMs" %}</h2>
+                        <h2 class="mb-2 text-base font-semibold text-ink">{% trans "Select material type" %}</h2>
                         <p class="mb-4 text-sm text-ink-muted">
-                            {% trans "The following nested child parts did not match an automatic material type rule. Choose a material type for each one to continue importing." %}
+                            {% trans "The following parts did not match an automatic material type rule. Choose a material type for each one to continue importing." %}
                         </p>
                         <form action="{% url 'bom:import-systemgroup-bom' %}" method="post" enctype="multipart/form-data">
                             {% csrf_token %}
@@ -118,32 +118,26 @@
                     </div>
                 {% endif %}
 
-                {# Primary search: Material Type + Part ID + Load revisions #}
+                <div id="sg-import-other-sections"{% if nested_material_required %} inert aria-disabled="true" class="opacity-50 pointer-events-none select-none"{% endif %}>
+                <fieldset{% if nested_material_required %} disabled{% endif %}>
+                {# Primary search: Part ID + Load revisions #}
                 <form action="{% url 'bom:import-systemgroup-bom' %}" method="post" enctype="multipart/form-data" id="systemgroup-import-form">
                     {% csrf_token %}
                     {% if form.non_field_errors %}
                         <div class="mb-4 text-sm text-red-700">{{ form.non_field_errors }}</div>
                     {% endif %}
 
-                    {# Material Type | Part ID side-by-side from sm up; Cancel/Load on the next row #}
-                    <div class="mb-1 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:items-end max-w-3xl">
-                        <div class="min-w-0">
-                            <label class="bom-label" for="{{ form.material.id_for_label }}">{{ form.material.label }}</label>
-                            {{ form.material }}
-                            {% if form.material.errors %}<p class="bom-error">{{ form.material.errors.0 }}</p>{% endif %}
-                        </div>
-                        <div class="min-w-0">
-                            <label class="bom-label" for="{{ form.part_id.id_for_label }}">{{ form.part_id.label }}</label>
-                            {{ form.part_id }}
-                            {% if form.part_id.errors %}<p class="bom-error">{{ form.part_id.errors.0 }}</p>{% endif %}
-                        </div>
+                    <div class="mb-4 max-w-md">
+                        <label class="bom-label" for="{{ form.part_id.id_for_label }}">{{ form.part_id.label }}</label>
+                        {{ form.part_id }}
+                        {% if form.part_id.errors %}<p class="bom-error">{{ form.part_id.errors.0 }}</p>{% endif %}
                     </div>
-                    <p class="bom-help mb-4 max-w-xl">{{ form.material.help_text }}</p>
                     <div class="mb-4 flex flex-wrap items-center gap-3">
                         <a href="{% url 'bom:home' %}" class="bom-btn-ghost shrink-0">{% trans "Cancel" %}</a>
                         <button class="bom-btn-primary shrink-0" type="submit" name="load_revisions" value="1" id="sg-load-revisions">{% trans "Load revisions" %}</button>
                     </div>
 
+                    {{ form.material }}
                     {{ form.parent_part_number }}
                     {{ form.parent_revision }}
                     {{ form.existing_bom_action }}
@@ -267,7 +261,7 @@
                     <input type="hidden" name="parent_revision" value="{{ form.parent_revision.value|default_if_none:'' }}">
                     <input type="hidden" name="material" id="sg-more-material" value="{{ form.material.value|default_if_none:'' }}">
                     <details class="mt-6 border-t border-ink/10 pt-4"
-                             {% if form.bom_id.value or form.crm_url.value or form.browse_list.value or form.dry_run.value or form.bom_id.errors or form.crm_url.errors or form.source_file.errors or form.browse_list.errors or form.dry_run.errors %}open{% endif %}>
+                             {% if not nested_material_required %}{% if form.bom_id.value or form.crm_url.value or form.browse_list.value or form.dry_run.value or form.bom_id.errors or form.crm_url.errors or form.source_file.errors or form.browse_list.errors or form.dry_run.errors %}open{% endif %}{% endif %}>
                         <summary class="cursor-pointer select-none text-sm font-medium text-ink">
                             {% trans "More options" %}
                         </summary>
@@ -304,6 +298,8 @@
                         </div>
                     </details>
                 </form>
+                </fieldset>
+                </div>
             </div>
         {% else %}
             {% include 'bom/nothing-to-see.html' with required_privilege='Admin' %}
@@ -314,32 +310,15 @@
 {% block bom-script %}
 <script>
 (function () {
-    var material = document.getElementById("{{ form.material.id_for_label }}");
     var partId = document.getElementById("{{ form.part_id.id_for_label }}");
-    var loadBtn = document.getElementById("sg-load-revisions");
-    var importBom = document.getElementById("sg-import-bom");
-    var moreMaterial = document.getElementById("sg-more-material");
     var morePartId = document.getElementById("sg-more-part-id");
-    if (!material || !partId) return;
-
-    function syncPartIdEnabled() {
-        var hasMaterial = !!(material.value && material.value.length);
-        partId.disabled = !hasMaterial;
-        if (loadBtn) loadBtn.disabled = !hasMaterial;
-        if (importBom) importBom.disabled = !hasMaterial;
-    }
+    if (!partId) return;
 
     function syncMoreOptionsFields() {
-        if (moreMaterial) moreMaterial.value = material.value || "";
         if (morePartId) morePartId.value = partId.value || "";
     }
 
-    material.addEventListener("change", function () {
-        syncPartIdEnabled();
-        syncMoreOptionsFields();
-    });
     partId.addEventListener("input", syncMoreOptionsFields);
-    syncPartIdEnabled();
     syncMoreOptionsFields();
 })();
 </script>
