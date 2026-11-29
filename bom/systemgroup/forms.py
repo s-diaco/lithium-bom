@@ -124,12 +124,7 @@ class SystemGroupBomImportForm(forms.Form):
     material = forms.ChoiceField(
         required=False,
         label=_("Material Type"),
-        help_text=_(
-            "Used for the parent part when it is created. "
-            "New child parts use the first raw-material type "
-            "(has BoM off). Existing parts keep their current type."
-        ),
-        widget=forms.Select(attrs={"class": "bom-input w-full"}),
+        widget=forms.HiddenInput(),
     )
 
     def __init__(self, *args, organization=None, **kwargs):
@@ -162,11 +157,6 @@ class SystemGroupBomImportForm(forms.Form):
         valid_codes = {c for c, _ in self.fields["material"].choices if c}
         if material and valid_codes and material not in valid_codes:
             raise forms.ValidationError(_("Unknown material."), code="invalid")
-        if not material and valid_codes:
-            raise forms.ValidationError(
-                _("Select a Material Type."),
-                code="required",
-            )
 
         # Load revisions: keep the full StartsWith query (do not strip at /).
         # Never treat a slash in Part ID as a one-shot PN/rev import.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import io
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -89,6 +90,28 @@ class NestedBomDependencyError(SystemGroupImportError):
             "Import aborted; nothing was written."
         ) % {"pn": part_number}
         super().__init__(message)
+
+
+@dataclass
+class UnresolvedNestedChild:
+    """A missing nested child BoM whose material type could not be inferred."""
+
+    part_number: str
+    revision: str
+    description: str
+    bom_id: str
+
+
+class NestedMaterialSelectionRequired(SystemGroupImportError):
+    """One or more missing nested child BoMs need user-selected material types."""
+
+    def __init__(self, children: list[UnresolvedNestedChild]):
+        self.children = children
+        pns = ", ".join(c.part_number for c in children)
+        super().__init__(
+            _("Select a material type for nested child BoM(s): %(pns)s.")
+            % {"pns": pns}
+        )
 
 
 def parsed_bom_to_csv_bytes(
@@ -202,6 +225,55 @@ def annotate_revision_candidates_with_lithium_boms(
     return entries
 
 
+_FRIT_PN_RE = re.compile(r"^[0-9]{4}[A-Z][0-9]{3}$")
+_POWDER_PN_RE = re.compile(r"^[A-Z]P[A-Z][0-9]{4}$")
+_COMPOUND_PN_RE = re.compile(r"^[A-Z]{3}[0-9]{4}$")
+
+
+def _resolve_org_product_type_code(
+    organization: Organization,
+    code: str,
+    fallback_name: str,
+) -> str | None:
+    by_code = organization.product_types_by_code()
+    if code in by_code:
+        return code
+    target_name = fallback_name.casefold()
+    for pt in by_code.values():
+        if pt.name.strip().casefold() == target_name:
+            return pt.code
+    return None
+
+
+def infer_product_type_code_from_part_number(
+    organization: Organization,
+    part_number: str,
+) -> str | None:
+    """Infer an organization ProductType code from a part number.
+
+    Rules are evaluated in strict order (first match wins):
+    1. Starts with ``KR`` -> ink (``ink``)
+    2. 4 digits + 1 letter + 3 digits -> frit (``with_loi``)
+    3. 1 letter + ``P`` + 1 letter + 4 digits -> powder (``powder``)
+    4. 3 letters + 4 digits -> compound (``no_loi``)
+    """
+    pn = (part_number or "").strip().upper()
+    if not pn:
+        return None
+    target: tuple[str, str] | None = None
+    if pn.startswith("KR"):
+        target = ("ink", "Ink")
+    elif _FRIT_PN_RE.match(pn):
+        target = ("with_loi", "Frit")
+    elif _POWDER_PN_RE.match(pn):
+        target = ("powder", "Powder")
+    elif _COMPOUND_PN_RE.match(pn):
+        target = ("no_loi", "Compound")
+    if target is None:
+        return None
+    return _resolve_org_product_type_code(organization, target[0], target[1])
+
+
 def first_product_type_code(organization: Organization, *, has_bom: bool) -> str | None:
     """Return the first org product-type code with the given has_bom flag."""
     organization.ensure_default_product_types()
@@ -251,6 +323,10 @@ class _NestedImportContext:
     result: ImportResult = field(default_factory=ImportResult)
     # Optional offline map bom_id → (body, content_type) for tests.
     bom_documents: dict[str, tuple[str, str]] | None = None
+    nested_materials: dict[str, str] = field(default_factory=dict)
+    require_material_selection: bool = False
+    unresolved_children: list[UnresolvedNestedChild] = field(default_factory=list)
+    unresolved_seen: set[str] = field(default_factory=set)
 
 
 def _missing_child_part_numbers(organization: Organization, parsed: ParsedBom) -> list[tuple[str, str | None]]:
@@ -421,6 +497,8 @@ def import_missing_child_boms(
     list_entries: list[BomListEntry] | None = None,
     bom_documents: dict[str, tuple[str, str]] | None = None,
     dry_run: bool = False,
+    nested_materials: dict[str, str] | None = None,
+    require_material_selection: bool = False,
     _ctx: _NestedImportContext | None = None,
 ) -> ImportResult:
     """Import CRM BoMs for children missing in Lithium, depth-first.
@@ -430,6 +508,7 @@ def import_missing_child_boms(
     If not found, raise ``NestedBomDependencyError`` so the caller can abort
     without writing the parent BoM.
     """
+    is_root = _ctx is None
     ctx = _ctx or _NestedImportContext(
         organization=organization,
         client=client,
@@ -439,8 +518,12 @@ def import_missing_child_boms(
         list_entries=list_entries,
         bom_documents=bom_documents,
         dry_run=dry_run,
+        nested_materials=dict(nested_materials or {}),
+        require_material_selection=require_material_selection,
     )
-    nested_material = first_product_type_code(organization, has_bom=True)
+    fallback_material = first_product_type_code(organization, has_bom=True)
+    valid_codes = set(organization.product_types_by_code().keys())
+    has_multiple_bom_types = len(organization.product_type_codes(has_bom=True)) > 1
 
     for pn, line_rev in _missing_child_part_numbers(organization, parsed):
         # Re-check: a sibling import may have just created this part.
@@ -462,6 +545,44 @@ def import_missing_child_boms(
         if not child_parsed.parent_revision:
             child_parsed.parent_revision = (entry.revision or "").strip() or "1"
 
+        explicit_mat = (ctx.nested_materials.get(pn) or "").strip()
+        if explicit_mat and explicit_mat in valid_codes:
+            child_mat = explicit_mat
+        else:
+            inferred = infer_product_type_code_from_part_number(organization, pn)
+            if inferred:
+                child_mat = inferred
+            elif (
+                ctx.require_material_selection
+                and not ctx.dry_run
+                and has_multiple_bom_types
+            ):
+                if pn not in ctx.unresolved_seen:
+                    ctx.unresolved_seen.add(pn)
+                    ctx.unresolved_children.append(
+                        UnresolvedNestedChild(
+                            part_number=pn,
+                            revision=child_parsed.parent_revision or "",
+                            description=(
+                                child_parsed.parent_description
+                                or entry.description
+                                or ""
+                            ).strip(),
+                            bom_id=str(entry.bom_id or ""),
+                        )
+                    )
+                child_mat = fallback_material
+            else:
+                child_mat = fallback_material
+                if child_mat:
+                    ctx.result.warnings.append(
+                        _(
+                            "No material type rule matched nested child '%(pn)s'; "
+                            "defaulted to '%(mat)s'."
+                        )
+                        % {"pn": pn, "mat": child_mat}
+                    )
+
         ctx.visiting.add(pn)
         try:
             import_missing_child_boms(
@@ -474,7 +595,7 @@ def import_missing_child_boms(
                 child_parsed,
                 parent_part_number=pn,
                 parent_revision=child_parsed.parent_revision,
-                material=nested_material,
+                material=child_mat,
                 dry_run=ctx.dry_run,
             )
         finally:
@@ -501,6 +622,9 @@ def import_missing_child_boms(
             )
             % {"pn": pn, "rev": child_parsed.parent_revision or entry.revision or ""}
         )
+
+    if is_root and ctx.unresolved_children:
+        raise NestedMaterialSelectionRequired(ctx.unresolved_children)
 
     return ctx.result
 
@@ -551,8 +675,21 @@ def import_parsed_bom(
     parent_part_revision: PartRevision | None = None
     include_parent_row = False
     action = (existing_bom_action or "").strip().lower() or None
-    # Dropdown material is for the parent only; new children use first raw type.
+    # Parent material: explicit > PN inference > first has_bom=True type.
+    # New children use first raw type (has_bom=False).
     parent_material = (material or "").strip() or None
+    if parent_material is None and pn:
+        parent_material = infer_product_type_code_from_part_number(organization, pn)
+    if parent_material is None and (
+        resolved is None
+        or PartRevision.objects.filter(
+            part=resolved,
+            revision=rev
+            or (resolved.latest().revision if resolved.latest() is not None else "1"),
+        ).first()
+        is None
+    ):
+        parent_material = first_product_type_code(organization, has_bom=True)
     child_material = first_product_type_code(organization, has_bom=False)
 
     if resolved is not None:
@@ -684,6 +821,8 @@ def run_systemgroup_import(
     existing_bom_action: str | None = None,
     material: str | None = None,
     bom_documents: dict[str, tuple[str, str]] | None = None,
+    nested_materials: dict[str, str] | None = None,
+    require_nested_material_selection: bool = False,
 ) -> ImportResult:
     """Shared entry used by the management command and Admin UI.
 
@@ -801,6 +940,65 @@ def run_systemgroup_import(
     # writing the parent. Atomic so an unresolved dependency rolls back any
     # nested writes (and never leaves a partial parent BoM).
     def _do_import() -> ImportResult:
+        eff_pn = parent_pn or (parsed.parent_part_number or "").strip() or None
+        eff_rev = parent_rev or (parsed.parent_revision or "").strip() or None
+        eff_parent = parent_part or (
+            resolve_parent_part(organization, eff_pn) if eff_pn else None
+        )
+        needs_parent_material = False
+        if eff_pn:
+            if eff_parent is None:
+                needs_parent_material = True
+            else:
+                target_rev = eff_rev or (
+                    eff_parent.latest().revision
+                    if eff_parent.latest() is not None
+                    else "1"
+                )
+                if (
+                    PartRevision.objects.filter(
+                        part=eff_parent, revision=target_rev
+                    ).first()
+                    is None
+                ):
+                    needs_parent_material = True
+
+        parent_mat = (material or "").strip() or None
+        if parent_mat is None and eff_pn and nested_materials:
+            submitted = (nested_materials.get(eff_pn) or "").strip()
+            if submitted and submitted in set(organization.product_types_by_code().keys()):
+                parent_mat = submitted
+
+        unresolved_parent: UnresolvedNestedChild | None = None
+        parent_warning: str | None = None
+        if needs_parent_material and parent_mat is None and eff_pn:
+            inferred_parent = infer_product_type_code_from_part_number(
+                organization, eff_pn
+            )
+            if inferred_parent:
+                parent_mat = inferred_parent
+            elif (
+                require_nested_material_selection
+                and not dry_run
+                and len(organization.product_type_codes(has_bom=True)) > 1
+            ):
+                unresolved_parent = UnresolvedNestedChild(
+                    part_number=eff_pn,
+                    revision=eff_rev or "1",
+                    description=(
+                        parsed.parent_description or parent_desc or ""
+                    ).strip(),
+                    bom_id=str(resolved_bom_id or ""),
+                )
+            else:
+                fallback = first_product_type_code(organization, has_bom=True)
+                parent_mat = fallback
+                if fallback:
+                    parent_warning = _(
+                        "No material type rule matched parent '%(pn)s'; "
+                        "defaulted to '%(mat)s'."
+                    ) % {"pn": eff_pn, "mat": fallback}
+
         # Prefer an already-built client; otherwise try credentials when
         # nested resolution may need live list/fetch (no offline list).
         nested_client = client
@@ -814,16 +1012,30 @@ def run_systemgroup_import(
             except SystemGroupImportError:
                 nested_client = None
 
-        nested = import_missing_child_boms(
-            organization,
-            parsed,
-            client=nested_client,
-            list_html=list_html,
-            list_json=list_json,
-            list_path=list_path,
-            bom_documents=bom_documents,
-            dry_run=dry_run,
-        )
+        try:
+            nested = import_missing_child_boms(
+                organization,
+                parsed,
+                client=nested_client,
+                list_html=list_html,
+                list_json=list_json,
+                list_path=list_path,
+                bom_documents=bom_documents,
+                dry_run=dry_run,
+                nested_materials=nested_materials,
+                require_material_selection=require_nested_material_selection,
+            )
+        except NestedMaterialSelectionRequired as exc:
+            if unresolved_parent is not None:
+                seen = {unresolved_parent.part_number}
+                combined = [unresolved_parent] + [
+                    c for c in exc.children if c.part_number not in seen
+                ]
+                raise NestedMaterialSelectionRequired(combined) from exc
+            raise
+        if unresolved_parent is not None:
+            raise NestedMaterialSelectionRequired([unresolved_parent])
+
         result = import_parsed_bom(
             organization,
             parsed,
@@ -831,11 +1043,15 @@ def run_systemgroup_import(
             parent_part_number=parent_pn,
             parent_revision=parent_rev,
             existing_bom_action=existing_bom_action,
-            material=material,
+            material=parent_mat,
             dry_run=dry_run,
         )
         result.successes = nested.successes + result.successes
-        result.warnings = nested.warnings + result.warnings
+        result.warnings = (
+            ([parent_warning] if parent_warning else [])
+            + nested.warnings
+            + result.warnings
+        )
         # Nested errors already raised; keep parent errors as-is.
         return result
 
