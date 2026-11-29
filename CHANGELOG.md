@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.4.0](https://github.com/s-diaco/lithium-bom/compare/v3.3.3...v3.4.0) (2026-11-29)
+
+
+### Features
+
+* infer nested child material type with interactive fallback ([#238](https://github.com/s-diaco/lithium-bom/issues/238)) ([68a4a8a](https://github.com/s-diaco/lithium-bom/commit/68a4a8a282ba3733da9e9c0f41c1252ba04c32dd))
+
 ## [3.3.3](https://github.com/s-diaco/lithium-bom/compare/v3.3.2...v3.3.3) (2026-11-24)
 
 
