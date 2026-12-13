@@ -2070,15 +2070,19 @@ class TestCustomerPricing(TransactionTestCase):
         self.assertNotEqual(row.part_revision_id, new_rev.id)
 
     def _revision_line(self, part_revision):
+        """Match Client HTML: LocaleMiddleware follows LANGUAGE_CODE (fa-IR)."""
         if part_revision is None:
             return "-"
-        labeled = f"Rev: {part_revision.revision}"
+        with translation.override(settings.LANGUAGE_CODE):
+            labeled = translation.gettext("Rev: %(rev)s") % {
+                "rev": part_revision.revision
+            }
         if part_revision.description:
             return f"{labeled} · {part_revision.description}"
         return labeled
 
     def test_saved_price_surfaces_show_revision_inline(self):
-        """Customer-info, part Customers tab, and peer list show Rev: <rev> · description."""
+        """Customer-info, part Customers tab, and peer list show labeled rev · description."""
         rev = self.part.latest()
         rev.revision = "A"
         rev.description = "Priced revision line"
