@@ -19,16 +19,24 @@
     <span class="printer-show">{% blocktrans with rev=part_revision.revision %}Revision: {{ rev }}{% endblocktrans %}</span>
     <div class="container-app">
         <div class="part-info">
-            <div class="row" style="margin-bottom: 5px;">
-                <div class="col m8 hide-on-small-and-down">
-                    <h3 class="light printer-hide">{{ part.full_part_number }}</h3>
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3 printer-hide">
+                <div class="flex items-center gap-3">
+                    <span class="bom-icon-badge" aria-hidden="true">
+                        <i class="material-icons">{% if part_revision.is_product %}inventory_2{% else %}science{% endif %}</i>
+                    </span>
+                    <div>
+                        <h3 class="m-0 text-xl font-bold tracking-tight text-ink" dir="ltr">{{ part.full_part_number }}</h3>
+                        {% if part_revision.description %}
+                            <p class="m-0 mt-0.5 text-sm text-ink-muted">{{ part_revision.description }}</p>
+                        {% endif %}
+                    </div>
                 </div>
-            </div>
-            <div class="row printer-hide part-info-revision-row">
                 {% if part_revision %}
-                    <div class="col s12">
-                        <div class="part-info-revision-controls flex flex-wrap items-center gap-1">
-                            <label class="bom-label part-info-revision-label mb-0" for="select-revision">{% trans "Revision" %}</label>
+                    <div class="part-info-revision-row">
+                        <div class="part-info-revision-controls flex flex-wrap items-center gap-2">
+                            <label class="bom-label part-info-revision-label mb-0 inline-flex items-center gap-1" for="select-revision">
+                                <i class="material-icons bom-icon-sm text-ink-muted" aria-hidden="true">history</i>{% trans "Revision" %}
+                            </label>
                             <select id="select-revision" class="bom-select part-info-revision-select" dir="ltr">
                                 {% for r in revisions.all %}
                                     <option {% if part_revision.id == r.id %}selected{% endif %}
@@ -38,161 +46,154 @@
                                 {% endfor %}
                             </select>
                             {% if profile.role == 'A' %}
-                                <div class="part-info-revision-actions flex flex-wrap gap-1">
+                                <div class="part-info-revision-actions flex flex-wrap gap-1.5">
                                     {% if part_revision.configuration == 'W' %}
                                         <a class="bom-btn-secondary"
                                            href="{% url 'bom:part-revision-edit' part_id=part.id part_revision_id=part_revision.id %}">
-                                            <i class="material-icons text-base">edit</i>{% trans "Edit" %}
+                                            <i class="material-icons" aria-hidden="true">edit</i>{% trans "Edit" %}
                                         </a>
                                         <a class="bom-btn-secondary"
                                            href="{% url 'bom:part-revision-release' part_id=part.id part_revision_id=part_revision.id %}">
-                                            <i class="material-icons text-base">check</i>{% trans "Deactivate" %}
+                                            <i class="material-icons" aria-hidden="true">check_circle</i>{% trans "Deactivate" %}
                                         </a>
                                     {% else %}
                                         <a class="bom-btn-secondary"
                                            href="{% url 'bom:part-revision-revert' part_id=part.id part_revision_id=part_revision.id %}">
-                                            <i class="material-icons text-base">undo</i>{% trans "Activate" %}
+                                            <i class="material-icons" aria-hidden="true">undo</i>{% trans "Activate" %}
                                         </a>
                                     {% endif %}
                                     <a class="bom-btn-secondary"
                                        href="{% url 'bom:part-revision-new' part_id=part.id %}">
-                                        <i class="material-icons text-base">add</i>{% trans "New" %}
+                                        <i class="material-icons" aria-hidden="true">add_circle</i>{% trans "New" %}
                                     </a>
                                 </div>
                             {% endif %}
                         </div>
                     </div>
                 {% elif profile.role == 'A' %}
-                    <div class="col m3 s12">
-                        <a class='bom-btn-secondary'
-                           href='{% url 'bom:part-revision-new' part_id=part.id %}'><i class="material-icons text-base">add</i>{% trans "Add revision" %}</a>
-                    </div>
+                    <a class='bom-btn-secondary'
+                       href='{% url 'bom:part-revision-new' part_id=part.id %}'><i class="material-icons" aria-hidden="true">add_circle</i>{% trans "Add revision" %}</a>
                 {% endif %}
             </div>
             <div class="row">
                 <div class="col s12 printer-hide">
                     <ul id="tabs" class="tabs tabs-fixed-width bom-tabs" role="tablist">
-                        <li class="tab"><a id="specs-tab" href="#specs">{% trans "Specifications" %}</a></li>
+                        <li class="tab"><a id="specs-tab" href="#specs"><i class="material-icons" aria-hidden="true">info</i>{% trans "Specifications" %}</a></li>
                         {% if part_revision.is_product %}
-                        <li class="tab"><a id="bom-tab" href="#bom">{% trans "Bill of Materials" %}</a></li>
+                        <li class="tab"><a id="bom-tab" href="#bom"><i class="material-icons" aria-hidden="true">account_tree</i>{% trans "Bill of Materials" %}</a></li>
                         {% endif %}
-                        <li class="tab"><a id="used-tab" href="#used">{% trans "Where used" %}</a></li>
+                        <li class="tab"><a id="used-tab" href="#used"><i class="material-icons" aria-hidden="true">hub</i>{% trans "Where used" %}</a></li>
                         {% if not part_revision.is_product %}
-                        <li class="tab"><a id="sourcing-tab" href="#sourcing">{% trans "Seller" %}</a></li>
+                        <li class="tab"><a id="sourcing-tab" href="#sourcing"><i class="material-icons" aria-hidden="true">storefront</i>{% trans "Seller" %}</a></li>
                         {% endif %}
                         {% if profile.role == 'A' %}
-                        <li class="tab"><a id="customers-tab" href="#customers">{% trans "Customers" %}</a></li>
+                        <li class="tab"><a id="customers-tab" href="#customers"><i class="material-icons" aria-hidden="true">groups</i>{% trans "Customers" %}</a></li>
                         {% endif %}
                         {% if part_revision.is_product %}
-                        <li class="tab"><a id="overview-tab" href="#overview">{% trans "Overview" %}</a></li>
+                        <li class="tab"><a id="overview-tab" href="#overview"><i class="material-icons" aria-hidden="true">summarize</i>{% trans "Overview" %}</a></li>
                         {% endif %}
                     </ul>
                 </div>
 
                 <div id="specs" class="col s12">
                     <h4 class="printer-show">{% trans "Specifications" %}</h4>
-                    <br>
                     <ul class="collection with-header bom-panel">
-                        <li class="collection-header"><h5>{% trans "Material details" %}</h5></li>
+                        <li class="collection-header">
+                            <h5><span class="bom-icon-badge-sm printer-hide" aria-hidden="true"><i class="material-icons">description</i></span>{% trans "Material details" %}</h5>
+                        </li>
                         <li class="collection-item">
                             {% if organization.number_scheme == 'S' %}
                                 <div class="row">
-                                    <div class="col s4 l2 text-right" style="padding-left: 0px;">Item Class:</div>
-                                    <div class="col s8 l10">{{ part.number_class }}</div>
+                                    <div class="col s4 l2 text-right text-ink-muted" style="padding-left: 0px;">Item Class:</div>
+                                    <div class="col s8 l10"><span class="bom-chip-muted">{{ part.number_class }}</span></div>
                                 </div>
                             {% endif %}
                             <div class="row flex flex-wrap items-center">
-                                <div class="col s4 l2 text-right" style="padding-left: 0px;">{% trans "Code" %}:</div>
-                                <div class="col s8 l10 flex flex-wrap items-center gap-1">
-                                    <span class="inline-flex items-center gap-1 leading-none">
+                                <div class="col s4 l2 text-right text-ink-muted" style="padding-left: 0px;">{% trans "Code" %}:</div>
+                                <div class="col s8 l10 flex flex-wrap items-center gap-1.5">
+                                    <span class="inline-flex items-center gap-1.5 leading-none font-semibold">
                                         {% if profile.role == 'A' %}
-                                            <a class="inline-flex items-center leading-none" href="{% url 'bom:part-edit' part_id=part.id %}" title="{% trans "Edit" %}" aria-label="{% trans "Edit" %}">
+                                            <a class="bom-btn-icon printer-hide" href="{% url 'bom:part-edit' part_id=part.id %}" title="{% trans "Edit" %}" aria-label="{% trans "Edit" %}">
                                                 <i class="material-icons icon-inline" aria-hidden="true">edit</i>
                                             </a>
                                         {% endif %}
-                                        <span class="leading-none">{{ part.full_part_number }}</span>
+                                        <span class="leading-none" dir="ltr">{{ part.full_part_number }}</span>
                                     </span>
                                 </div>
                             </div>
                             <div class="row">
-                                <div class="col s4 l2 text-right" style="padding-left: 0px;">{% trans "Material" %}:</div>
-                                <div class="col s8 l10">{{ part_revision.description }}</div>
+                                <div class="col s4 l2 text-right text-ink-muted" style="padding-left: 0px;">{% trans "Material" %}:</div>
+                                <div class="col s8 l10 font-medium">{{ part_revision.description }}</div>
                             </div>
                             <div class="row">
-                                <div class="col s4 l2 text-right" style="padding-left: 0px;">{% trans "Material Type" %}:</div>
-                                <div id="specs-material-type" class="col s8 l10">{% if part_revision.product_type %}{% trans part_revision.product_type.name %}{% elif part_revision.material %}{{ part_revision.material }}{% else %}-{% endif %}</div>
+                                <div class="col s4 l2 text-right text-ink-muted" style="padding-left: 0px;">{% trans "Material Type" %}:</div>
+                                <div id="specs-material-type" class="col s8 l10">{% if part_revision.product_type %}<span class="bom-chip">{% trans part_revision.product_type.name %}<i class="material-icons printer-hide order-first" aria-hidden="true">{% if part_revision.is_product %}inventory_2{% else %}science{% endif %}</i></span>{% elif part_revision.material %}<span class="bom-chip">{{ part_revision.material }}<i class="material-icons printer-hide order-first" aria-hidden="true">{% if part_revision.is_product %}inventory_2{% else %}science{% endif %}</i></span>{% else %}-{% endif %}</div>
                             </div>
                             {% if part_revision.is_product %}
                             <div class="row">
-                                <div class="col s4 l2 text-right" style="padding-left: 0px;">{% trans "Cost calculation model" %}:</div>
+                                <div class="col s4 l2 text-right text-ink-muted" style="padding-left: 0px;">{% trans "Cost calculation model" %}:</div>
                                 <div class="col s8 l10">{% if part_revision.applies_loi %}{% trans "Cost including loss (LOI)" %}{% else %}{% trans "Cost excluding loss (LOI)" %}{% endif %}</div>
                             </div>
                             {% else %}
                             <div class="row">
-                                <div class="col s4 l2 text-right" style="padding-left: 0px;">{% trans "LoI" %}:</div>
-                                <div class="col s8 l10">{{ part_revision.tolerance|default:'-' }}{% if part_revision.tolerance %} %{% endif %}</div>
+                                <div class="col s4 l2 text-right text-ink-muted" style="padding-left: 0px;">{% trans "LoI" %}:</div>
+                                <div class="col s8 l10 tabular-nums">{{ part_revision.tolerance|default:'-' }}{% if part_revision.tolerance %} %{% endif %}</div>
                             </div>
                             {% endif %}
                             <div class="row">
-                                <div class="col s4 l2 text-right" style="padding-left: 0px;">{% trans "Revision status" %}:</div>
-                                <div class="col s8 l10">{% if part_revision.get_configuration_display %}{{ part_revision.get_configuration_display }}{% else %}{% trans "Unknown" %}{% endif %}&nbsp;{% if part_revision %}({% trans "Last edited" %}: {% user_datetime part_revision.timestamp %})
+                                <div class="col s4 l2 text-right text-ink-muted" style="padding-left: 0px;">{% trans "Revision status" %}:</div>
+                                <div class="col s8 l10 flex flex-wrap items-center gap-2">
+                                    <span class="{% if part_revision.configuration == 'W' %}bom-chip-success{% else %}bom-chip-muted{% endif %}">
+                                        <i class="material-icons printer-hide" aria-hidden="true">{% if part_revision.configuration == 'W' %}check_circle{% else %}pause_circle{% endif %}</i>
+                                        {% if part_revision.get_configuration_display %}{{ part_revision.get_configuration_display }}{% else %}{% trans "Unknown" %}{% endif %}
+                                    </span>
+                                    {% if part_revision %}
+                                        <span class="inline-flex items-center gap-1 text-xs text-ink-muted tabular-nums" title="{% trans "Last edited" %}">
+                                            <i class="material-icons bom-icon-xs" aria-hidden="true">update</i>
+                                            <span class="bom-sr-only">{% trans "Last edited" %}: </span>
+                                            <span dir="ltr">{% user_datetime part_revision.timestamp %}</span>
+                                        </span>
                                     {% endif %}
                                 </div>
                             </div>
-                            <!--
-                            <div class="row">
-                                <div id="mouser-data-sheet-wrapper" style="display: none; min-height: 22px;">
-                                    <div class="col s4 l2 text-right" style="padding-left: 0;">
-                                        <img title="Via Mouser.com" style="width: 16px;" src="{% static 'bom/img/mouser.png' %}">&nbsp;Datasheets
-                                    </div>
-                                    <div class="col s8 l10"><a id="mouser-data-sheet" target="_blank">View datasheet</a></div>
-                                </div>
-                            </div>
-                            -->
                         </li>
                         <li class="collection-header">
-                            <h5><h5 class="title">{% trans "Seller" %}</h5></h5>
+                            <h5 class="title"><span class="bom-icon-badge-sm printer-hide" aria-hidden="true"><i class="material-icons">payments</i></span>{% trans "Seller" %}</h5>
                         </li>
                         <li class="collection-item">
                             {% if part_revision.is_product %}
                                 <div class="row{% if bom_cost_incomplete %} red-text flex flex-wrap items-center{% endif %}">
-                                    <div class="col s4 l2 text-right" style="padding-left: 0px;">{% trans "BoM Cost" %}:</div>
-                                    <div id="specs-bom-cost" class="col s8 l10{% if bom_cost_incomplete %} flex flex-wrap items-center{% endif %}">{% if bom_cost_incomplete %}{% include "bom/components/incomplete-bom-cost.html" with value=childs_unit_cost %}{% else %}<span>{{ childs_unit_cost|default_if_none:'-' }}</span>{% endif %}</div>
+                                    <div class="col s4 l2 text-right text-ink-muted" style="padding-left: 0px;">{% trans "BoM Cost" %}:</div>
+                                    <div id="specs-bom-cost" class="col s8 l10 font-medium tabular-nums{% if bom_cost_incomplete %} flex flex-wrap items-center{% endif %}">{% if bom_cost_incomplete %}{% include "bom/components/incomplete-bom-cost.html" with value=childs_unit_cost %}{% else %}<span>{{ childs_unit_cost|default_if_none:'-' }}</span>{% endif %}</div>
                                 </div>
                                 <div class="row">
-                                    <div class="col s4 l2 text-right" style="padding-left: 0px;">{% trans "Overhead" %}:</div>
-                                    <div id="specs-overhead" class="col s8 l10">{{ type_overhead|default_if_none:part_revision.type_overhead }}</div>
+                                    <div class="col s4 l2 text-right text-ink-muted" style="padding-left: 0px;">{% trans "Overhead" %}:</div>
+                                    <div id="specs-overhead" class="col s8 l10 tabular-nums">{{ type_overhead|default_if_none:part_revision.type_overhead }}</div>
                                 </div>
                                 <div class="row{% if bom_cost_incomplete %} red-text flex flex-wrap items-center{% endif %}">
-                                    <div class="col s4 l2 text-right" style="padding-left: 0px;">{% trans "Total" %}:</div>
-                                    <div id="specs-unit-cost" class="col s8 l10{% if bom_cost_incomplete %} flex flex-wrap items-center gap-1{% endif %}"><span id="mouser-est-cost"></span>{% if bom_cost_incomplete %}{% include "bom/components/incomplete-bom-cost.html" with value=bom_unit_cost %}{% else %}<span>{{ bom_unit_cost|default_if_none:'-' }}</span>{% endif %}</div>
+                                    <div class="col s4 l2 text-right text-ink-muted" style="padding-left: 0px;">{% trans "Total" %}:</div>
+                                    <div id="specs-unit-cost" class="col s8 l10 font-semibold tabular-nums{% if bom_cost_incomplete %} flex flex-wrap items-center gap-1{% endif %}"><span id="mouser-est-cost"></span>{% if bom_cost_incomplete %}{% include "bom/components/incomplete-bom-cost.html" with value=bom_unit_cost %}{% else %}<span>{{ bom_unit_cost|default_if_none:'-' }}</span>{% endif %}</div>
                                 </div>
                                 {% if indented_bom.missing_item_costs > 0 %}
                                 <div class="row red-text flex flex-wrap items-center">
                                     <div class="col s4 l2 text-right" style="padding-left: 0px;">{% trans "Materials without price" %}:</div>
                                     <div class="col s8 l10 flex flex-wrap items-center gap-1">
                                         <span id="mouser-missing-item-costs"></span>
-                                        <span class="inline-flex items-center gap-1 leading-none">
-                                            <i class="material-icons icon-inline red-text" aria-hidden="true">error</i>
+                                        <span class="bom-chip-danger">
+                                            <i class="material-icons icon-inline" aria-hidden="true">error</i>
                                             <span class="leading-none tabular-nums">{{ indented_bom.missing_item_costs }}</span>
                                         </span>
                                     </div>
                                 </div>
                                 {% endif %}
                                 <div class="row">
-                                    <div class="col s4 l2 text-right" style="padding-left: 0px;">{% trans "BoM weight" %}:</div>
-                                    <div class="col s8 l10"><span id="bom_weight"></span><span>{{ total_bom_weight|default_if_none:'-' }}</span></div>
+                                    <div class="col s4 l2 text-right text-ink-muted" style="padding-left: 0px;">{% trans "BoM weight" %}:</div>
+                                    <div class="col s8 l10 tabular-nums"><span id="bom_weight"></span><span>{{ total_bom_weight|default_if_none:'-' }}</span></div>
                                 </div>
-                                <!--
-                                <div class="row" id="mouser-stock-wrapper" style="display: none;">
-                                    <div class="col s4 l2 text-right" style="padding-left: 0px;">Mouser stock:</div>
-                                    <div class="col s8 l10"><span id="mouser-stock"></span></div>
-                                </div>
-                                -->
                             {% else %}
                                 <div class="row">
-                                    <div class="col s4 l2 text-right" style="padding-left: 0px;">{% trans "Cost" %}:</div>
-                                    <div id="specs-unit-cost" class="col s8 l10"><span id="mouser-est-cost"></span><span>{{ indented_bom.unit_cost|default_if_none:'-' }}</span></div>
+                                    <div class="col s4 l2 text-right text-ink-muted" style="padding-left: 0px;">{% trans "Cost" %}:</div>
+                                    <div id="specs-unit-cost" class="col s8 l10 font-semibold tabular-nums"><span id="mouser-est-cost"></span><span>{{ indented_bom.unit_cost|default_if_none:'-' }}</span></div>
                                 </div>
                             {% endif %}
                         </li>
@@ -203,11 +204,6 @@
                     <h4 class="printer-show">{% trans "Bill of Materials" %}</h4>
                     {% if add_subpart_form %}{{ add_subpart_form.media }}{% endif %}
                     <div id="bom-tree">
-                        {% comment %}
-                        <div class="text-center" style="padding-top: 8px;">
-                            <span>Indented</span> | <a onclick="showFlatBOM()" href="#">Flat</a>
-                        </div>
-                        {% endcomment %}
                         {% include 'bom/components/bom-indented.html' with order_by=order_by bom_items=indented_bom.parts part=part part_revision=part_revision profile=profile manage=can_manage_bom %}
                     </div>
                     <div id="bom-flat" style="display: none;">
@@ -216,17 +212,17 @@
                         </div>
                         {% include 'bom/components/bom-flat.html' with order_by=order_by bom_items=flat_bom.parts part=part part_revision=part_revision profile=profile manage=can_manage_bom %}
                     </div>
-                    <p class="mt-3 flex flex-wrap items-center gap-1 text-sm text-ink"><span>{% trans "Unit cost (kg, incl. overhead)" %}:</span>{% if bom_cost_incomplete %}{% include "bom/components/incomplete-bom-cost.html" with value=bom_unit_cost %}{% else %}<span>{{ bom_unit_cost|default_if_none:'-' }}</span>{% endif %}</p>
+                    <p class="mt-3 flex flex-wrap items-center gap-1.5 text-sm font-medium text-ink"><i class="material-icons bom-icon-sm text-primary printer-hide" aria-hidden="true">payments</i><span>{% trans "Unit cost (kg, incl. overhead)" %}:</span>{% if bom_cost_incomplete %}{% include "bom/components/incomplete-bom-cost.html" with value=bom_unit_cost %}{% else %}<span class="font-semibold tabular-nums">{{ bom_unit_cost|default_if_none:'-' }}</span>{% endif %}</p>
                     {% if can_manage_bom %}
                     {% if part_revision.assembly.subparts.exists %}
                     <div class="mt-4 printer-hide">
                         <a class="bom-btn-danger"
                            href="{% url 'bom:part-remove-all-subparts' part_id=part.id part_revision_id=part_revision.id %}"
-                           onclick="return confirm('{% blocktrans with pn=part.full_part_number %}Delete all subparts from the bill of materials for {{ pn }}?{% endblocktrans %}')">{% trans "Delete all subparts" %}</a>
+                           onclick="return confirm('{% blocktrans with pn=part.full_part_number %}Delete all subparts from the bill of materials for {{ pn }}?{% endblocktrans %}')"><i class="material-icons" aria-hidden="true">delete_sweep</i>{% trans "Delete all subparts" %}</a>
                     </div>
                     {% endif %}
                     <div class="bom-panel-pad mt-4">
-                        <h2 class="mb-3 text-base font-semibold text-ink">{% trans "Add subpart" %}</h2>
+                        <h2 class="mb-3 flex items-center gap-2 text-base font-semibold text-ink"><span class="bom-icon-badge-sm" aria-hidden="true"><i class="material-icons">playlist_add</i></span>{% trans "Add subpart" %}</h2>
                         <form action="{% url 'bom:part-add-subpart' part_id=part.id part_revision_id=part_revision.id %}"
                                 method="post" class="flex flex-wrap items-end gap-3">
                             {% csrf_token %}
@@ -238,11 +234,11 @@
                             </div>
                             {{ add_subpart_form.do_not_load|bom_form:'hidden' }}
                             {{ add_subpart_form.reference|bom_form:'hidden' }}
-                            <button class="bom-btn-primary" type="submit" name="action">{% trans "Add" %}</button>
+                            <button class="bom-btn-primary" type="submit" name="action"><i class="material-icons" aria-hidden="true">add</i>{% trans "Add" %}</button>
                         </form>
                     </div>
                     <div class="bom-panel-pad mt-4">
-                        <h2 class="mb-2 text-base font-semibold text-ink">{% trans "Add all subparts" %}</h2>
+                        <h2 class="mb-2 flex items-center gap-2 text-base font-semibold text-ink"><span class="bom-icon-badge-sm" aria-hidden="true"><i class="material-icons">upload_file</i></span>{% trans "Add all subparts" %}</h2>
                         <p class="mb-2 text-sm text-ink-muted">{% blocktrans %}To add subparts, upload a CSV file with at least two columns: <b>part_number</b> <i>or</i> <b>manufacturer_part_number</b> and <b>quantity</b>; the 'part_number' or 'manufacturer_part_number' columns must be codes already defined in this system.{% endblocktrans %}</p>
                         <p class="mb-4 text-sm text-ink-muted">{% trans "Optional columns: 'reference' or 'designator' to add a reference field to the subpart; 'do_not_load' if you do not want the material loaded in the tree." %}</p>
                         <form action="{% url 'bom:part-upload-bom' part_id=part.id %}" method="post" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3">
@@ -252,7 +248,7 @@
                                 {{ upload_subparts_csv_form.file }}
                                 {{ upload_subparts_csv_form.file.errors }}
                             </div>
-                            <button class="bom-btn-primary" type="submit">{% trans "Upload" %}</button>
+                            <button class="bom-btn-primary" type="submit"><i class="material-icons" aria-hidden="true">cloud_upload</i>{% trans "Upload" %}</button>
                         </form>
                     </div>
                     {% endif %}
@@ -260,11 +256,10 @@
                 {% endif %}
                 <div id="used" class="col s12">
                     <h4 class="printer-show">{% trans "Where used" %}</h4>
-                    <br>
                     <div class="bom-table-wrap bom-table-wrap--fit responsive-table-wrapper">
                         <ul class="collapsible expandable" data-collapsible="expandable">
                             <li class="active">
-                                <div class="collapsible-header"><i class="material-icons">my_location</i>{% trans "Where this revision is used" %}</div>
+                                <div class="collapsible-header"><i class="material-icons" aria-hidden="true">hub</i>{% trans "Where this revision is used" %}</div>
                                 <div class="collapsible-body">
                                     <table class="bom-table">
                                         <thead>
@@ -281,16 +276,21 @@
                                         {% for used_part in where_used %}
                                             <tr>
                                                 <td>
-                                                    <a href="{% url 'bom:part-info-history' part_id=used_part.part.id part_revision_id=used_part.id %}">{{ used_part.part.full_part_number }}</a>
+                                                    <a class="font-medium" href="{% url 'bom:part-info-history' part_id=used_part.part.id part_revision_id=used_part.id %}">{{ used_part.part.full_part_number }}</a>
                                                 </td>
                                                 <td>{{ used_part.description }}</td>
-                                                <td>{{ used_part.revision }}</td>
+                                                <td><span class="bom-chip">{{ used_part.revision }}</span></td>
                                                 <td>{% if used_part.part.primary_manufacturer_part.manufacturer %}{{ used_part.part.primary_manufacturer_part.manufacturer.name }}{% endif %}</td>
                                                 <td>{{ used_part.part.primary_manufacturer_part.manufacturer_part_number }}</td>
                                             </tr>
                                         {% empty %}
                                             <tr>
-                                                <td colspan="99" style="text-align: center; height: 20vh;"><i>{% trans "This material is not used in any product. To add it to a product, go to that product's bill of materials and add the subpart." %}</i></td>
+                                                <td colspan="99" class="bom-empty">
+                                                    <div class="bom-empty-stack">
+                                                        <span class="bom-empty-icon" aria-hidden="true"><i class="material-icons">hub</i></span>
+                                                        <span>{% trans "This material is not used in any product. To add it to a product, go to that product's bill of materials and add the subpart." %}</span>
+                                                    </div>
+                                                </td>
                                             </tr>
                                         {% endfor %}
                                         </tbody>
@@ -299,7 +299,7 @@
                                 </div>
                             </li>
                             <li>
-                                <div class="collapsible-header"><i class="material-icons">location_searching</i>{% trans "All material usage" %}</div>
+                                <div class="collapsible-header"><i class="material-icons" aria-hidden="true">location_searching</i>{% trans "All material usage" %}</div>
                                 <div class="collapsible-body">
                                     <table class="bom-table">
                                         <thead>
@@ -316,20 +316,25 @@
                                         {% for used_part in where_used_part %}
                                             <tr>
                                                 <td>
-                                                    <a href="{% url 'bom:part-info-history' part_id=used_part.part.id part_revision_id=used_part.id %}">{{ used_part.part.full_part_number }}</a>
+                                                    <a class="font-medium" href="{% url 'bom:part-info-history' part_id=used_part.part.id part_revision_id=used_part.id %}">{{ used_part.part.full_part_number }}</a>
                                                 </td>
                                                 <td>{{ used_part.description }}</td>
-                                                <td>{{ used_part.revision }}</td>
+                                                <td><span class="bom-chip">{{ used_part.revision }}</span></td>
                                                 <td>{% if used_part.part.primary_manufacturer_part.manufacturer %}{{ used_part.part.primary_manufacturer_part.manufacturer.name }}{% endif %}</td>
                                                 <td>{{ used_part.part.primary_manufacturer_part.manufacturer_part_number }}</td>
                                             </tr>
                                         {% empty %}
                                             <tr>
-                                                <td colspan="99" style="text-align: center; height: 20vh;"><i>{% trans "This material is not used in any product." %}
-                                                    {% if profile.role == 'A' %}
-                                                    {% trans "To add it to a product, go to that product's bill of materials and add the subpart." %}
-                                                    {% endif %}
-                                                </i></td>
+                                                <td colspan="99" class="bom-empty">
+                                                    <div class="bom-empty-stack">
+                                                        <span class="bom-empty-icon" aria-hidden="true"><i class="material-icons">location_searching</i></span>
+                                                        <span>{% trans "This material is not used in any product." %}
+                                                            {% if profile.role == 'A' %}
+                                                            {% trans "To add it to a product, go to that product's bill of materials and add the subpart." %}
+                                                            {% endif %}
+                                                        </span>
+                                                    </div>
+                                                </td>
                                             </tr>
                                         {% endfor %}
                                         </tbody>
@@ -348,7 +353,7 @@
                         <div class="row" style="padding-top: 16px;">
                             <div class="col s12 center-align">
                                 <a class="bom-btn-secondary"
-                                   href="{% url 'bom:part-add-sellerpart' part_id=part.id %}">{% trans "Add seller part number" %}</a>
+                                   href="{% url 'bom:part-add-sellerpart' part_id=part.id %}"><i class="material-icons" aria-hidden="true">add_business</i>{% trans "Add seller part number" %}</a>
                             </div>
                         </div>
                     {% endif %}
@@ -381,7 +386,7 @@
                             {% for row in customer_prices %}
                                 <tr>
                                     <td class="text-normal td-med">
-                                        <a href="{% url 'bom:customer-info' customer_id=row.customer.id %}">{{ row.customer.name }}</a>
+                                        <a class="font-medium" href="{% url 'bom:customer-info' customer_id=row.customer.id %}">{{ row.customer.name }}</a>
                                         <div class="text-sm opacity-70">
                                             {% if row.part_revision %}
                                                 {% blocktrans with rev=row.part_revision.revision %}Rev: {{ rev }}{% endblocktrans %}{% if row.part_revision.description %} · {{ row.part_revision.description }}{% endif %}
@@ -390,12 +395,12 @@
                                             {% endif %}
                                         </div>
                                     </td>
-                                    <td class="text-normal td-med">{{ row.base_cost|money_amount|default:"-" }}</td>
-                                    <td class="text-normal td-med">{{ row.profit_percent }}</td>
-                                    <td class="text-normal td-med">{{ row.current_profit_percent|default:"-" }}</td>
-                                    <td class="text-normal td-med">{% include 'bom/components/copy-amount.html' with amount=row.price %}</td>
-                                    <td class="text-normal td-med">{{ row.quantity|grouped_number }}</td>
-                                    <td class="text-normal td-med">{% user_datetime row.created_at %}</td>
+                                    <td class="text-normal td-med tabular-nums">{{ row.base_cost|money_amount|default:"-" }}</td>
+                                    <td class="text-normal td-med tabular-nums">{{ row.profit_percent }}</td>
+                                    <td class="text-normal td-med tabular-nums">{{ row.current_profit_percent|default:"-" }}</td>
+                                    <td class="text-normal td-med tabular-nums font-medium">{% include 'bom/components/copy-amount.html' with amount=row.price %}</td>
+                                    <td class="text-normal td-med tabular-nums">{{ row.quantity|grouped_number }}</td>
+                                    <td class="text-normal td-med text-xs text-ink-muted">{% user_datetime row.created_at %}</td>
                                     <td class="text-normal td-med">
                                         <a class="bom-btn-ghost"
                                            href="{% url 'bom:part-customer-price-create-for-customer' part_id=part.id customer_id=row.customer.id %}?from=part{% if part_revision %}&part_revision_id={{ part_revision.id }}{% endif %}"
@@ -404,21 +409,26 @@
                                         </a>
                                     </td>
                                     <td class="text-normal td-small">
-                                        <a class="green-text text-lighten-1" href="{% url 'bom:customer-price-edit' customer_price_id=row.id %}?from=part"
-                                           title="{% trans "Edit" %}" aria-label="{% trans "Edit" %}">
-                                            <i class="material-icons text-base">edit</i>
-                                        </a>
-                                        <a class="red-text" href="{% url 'bom:customer-price-delete' customer_price_id=row.id %}?from=part"
-                                           onclick="return confirm('{% trans "Delete this price record?" %}');"
-                                           title="{% trans "Delete" %}" aria-label="{% trans "Delete" %}">
-                                            <i class="material-icons text-base">delete</i>
-                                        </a>
+                                        <div class="bom-row-actions">
+                                            <a class="bom-btn-icon" href="{% url 'bom:customer-price-edit' customer_price_id=row.id %}?from=part"
+                                               title="{% trans "Edit" %}" aria-label="{% trans "Edit" %}">
+                                                <i class="material-icons" aria-hidden="true">edit</i>
+                                            </a>
+                                            <a class="bom-btn-icon-danger" href="{% url 'bom:customer-price-delete' customer_price_id=row.id %}?from=part"
+                                               onclick="return confirm('{% trans "Delete this price record?" %}');"
+                                               title="{% trans "Delete" %}" aria-label="{% trans "Delete" %}">
+                                                <i class="material-icons" aria-hidden="true">delete</i>
+                                            </a>
+                                        </div>
                                     </td>
                                 </tr>
                             {% empty %}
                                 <tr>
-                                    <td colspan="99" style="text-align: center; padding: 3%;">
-                                        <i>{% trans "No customer prices for this part yet." %}</i>
+                                    <td colspan="99" class="bom-empty">
+                                        <div class="bom-empty-stack">
+                                            <span class="bom-empty-icon" aria-hidden="true"><i class="material-icons">groups</i></span>
+                                            <span>{% trans "No customer prices for this part yet." %}</span>
+                                        </div>
                                     </td>
                                 </tr>
                             {% endfor %}

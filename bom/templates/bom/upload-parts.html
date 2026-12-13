@@ -15,8 +15,11 @@
 {% block content %}
     <div class="container-app">
         {% if profile.role == 'A' %}
-            <div class="bom-panel-pad">
-                <h5 class="mb-2 text-lg font-semibold">{% trans "Upload materials list file" %}</h5>
+            <div class="bom-panel-pad mx-auto max-w-3xl">
+                <header class="mb-4 flex items-center gap-3 border-b border-border-subtle pb-4">
+                    <span class="bom-icon-badge" aria-hidden="true"><i class="material-icons">cloud_upload</i></span>
+                    <h5 class="m-0 text-lg font-semibold text-ink">{% trans "Upload materials list file" %}</h5>
+                </header>
                 <p class="mb-2 text-sm text-ink-muted">{% trans "To upload multiple materials at once, upload a CSV file that includes the columns" %} <b>'part_number'</b>, <b>'description'</b>, <b>'revision'</b>.</p>
                 <p class="mb-2 text-sm text-ink-muted">{% trans "Part numbers must be unique. If you do not specify a part number, one will be assigned automatically." %}</p>
                 <p class="mb-4 text-sm">{% trans "For other optional columns," %} <a href="{% url 'bom:upload-parts-help' %}">{% trans "click here" %}</a>.</p>
@@ -27,7 +30,7 @@
                         {{ form.file }}
                         {{ form.file.errors }}
                     </div>
-                    <button class="bom-btn-primary" type="submit">{% trans "Upload" %}</button>
+                    <button class="bom-btn-primary" type="submit"><i class="material-icons" aria-hidden="true">cloud_upload</i>{% trans "Upload" %}</button>
                 </form>
             </div>
         {% else %}

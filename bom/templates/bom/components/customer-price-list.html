@@ -46,22 +46,27 @@
                 {% endif %}
                 {% if profile.role == 'A' %}
                     <td class="text-normal td-small">
-                        <a class="green-text text-lighten-1" href="{% url 'bom:customer-price-edit' customer_price_id=row.id %}?from={{ list_from }}"
-                           title="{% trans "Edit" %}" aria-label="{% trans "Edit" %}">
-                            <i class="material-icons text-base">edit</i>
-                        </a>
-                        <a class="red-text" href="{% url 'bom:customer-price-delete' customer_price_id=row.id %}?from={{ list_from }}"
-                           onclick="return confirm('{% trans "Delete this price record?" %}');"
-                           title="{% trans "Delete" %}" aria-label="{% trans "Delete" %}">
-                            <i class="material-icons text-base">delete</i>
-                        </a>
+                        <div class="bom-row-actions">
+                            <a class="bom-btn-icon" href="{% url 'bom:customer-price-edit' customer_price_id=row.id %}?from={{ list_from }}"
+                               title="{% trans "Edit" %}" aria-label="{% trans "Edit" %}">
+                                <i class="material-icons" aria-hidden="true">edit</i>
+                            </a>
+                            <a class="bom-btn-icon-danger" href="{% url 'bom:customer-price-delete' customer_price_id=row.id %}?from={{ list_from }}"
+                               onclick="return confirm('{% trans "Delete this price record?" %}');"
+                               title="{% trans "Delete" %}" aria-label="{% trans "Delete" %}">
+                                <i class="material-icons" aria-hidden="true">delete</i>
+                            </a>
+                        </div>
                     </td>
                 {% endif %}
             </tr>
         {% empty %}
             <tr>
-                <td colspan="99" style="text-align: center; padding: 3%;">
-                    <i>{% if show_history %}{% trans "No price history yet." %}{% else %}{% trans "No current prices." %}{% endif %}</i>
+                <td colspan="99" class="bom-empty">
+                    <div class="bom-empty-stack">
+                        <span class="bom-empty-icon" aria-hidden="true"><i class="material-icons">sell</i></span>
+                        <span>{% if show_history %}{% trans "No price history yet." %}{% else %}{% trans "No current prices." %}{% endif %}</span>
+                    </div>
                 </td>
             </tr>
         {% endfor %}

@@ -12,17 +12,20 @@
     <div class="container-app">
         <form id="searchForm" name="search-form" action="{% url 'bom:customers' %}" method="get" enctype="multipart/form-data" class="bom-panel-pad mb-4">
             {% csrf_token %}
-            <div class="row items-end">
+            <div class="row items-end gap-y-3">
                 <div class="col s12 m8">
                     <label class="bom-label" for="autocomplete-input">{% trans "Search customers:" %}</label>
-                    <input type="search" id="autocomplete-input" autocomplete="off" class="bom-input autocomplete" name="q" value="{% if query %}{{ query }}{% endif %}">
+                    <div class="bom-input-icon-wrap">
+                        <span class="bom-input-icon" aria-hidden="true"><i class="material-icons">search</i></span>
+                        <input type="search" id="autocomplete-input" autocomplete="off" class="bom-input autocomplete" name="q" value="{% if query %}{{ query }}{% endif %}">
+                    </div>
                 </div>
-                <div class="col s12 m4 flex flex-wrap items-end gap-1 self-end">
-                    <button type="submit" class="bom-btn-primary" name="action">{% trans "Search" %}</button>
+                <div class="col s12 m4 flex flex-wrap items-center gap-2 self-end">
+                    <button type="submit" class="bom-btn-primary" name="action"><i class="material-icons" aria-hidden="true">search</i>{% trans "Search" %}</button>
                     {% if query %}
-                        <button type="button" class="bom-btn-icon" onclick="clearSearchExpression()" title="{% trans "Clear" %}"><i class="material-icons">clear</i></button>
+                        <button type="button" class="bom-btn-icon" onclick="clearSearchExpression()" title="{% trans "Clear" %}"><i class="material-icons" aria-hidden="true">close</i></button>
                     {% endif %}
-                    <a class="bom-btn-secondary" href="{% url 'bom:customer-create' %}"><i class="material-icons text-base">add</i>{% trans "New Customer" %}</a>
+                    <a class="bom-btn-secondary" href="{% url 'bom:customer-create' %}"><i class="material-icons" aria-hidden="true">person_add</i>{% trans "New Customer" %}</a>
                 </div>
             </div>
         </form>
@@ -40,14 +43,30 @@
                         <tbody>
                         {% for customer in customers %}
                             <tr>
-                                <td class="text-normal td-med"><a href="{% url 'bom:customer-info' customer_id=customer.id %}">{{ customer.name|default:"<i>No name</i>" }}</a></td>
-                                <td class="text-normal td-med">{{ customer.code|default:"-" }}</td>
-                                <td class="text-normal td-med">{{ customer.price_count }}</td>
-                                <td class="text-normal td-med">{% if customer.is_active %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}</td>
+                                <td class="text-normal td-med">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="bom-icon-badge-sm" aria-hidden="true"><i class="material-icons">business</i></span>
+                                        <a class="font-medium" href="{% url 'bom:customer-info' customer_id=customer.id %}">{{ customer.name|default:"<i>No name</i>" }}</a>
+                                    </div>
+                                </td>
+                                <td class="text-normal td-med font-mono text-xs text-ink-muted">{{ customer.code|default:"-" }}</td>
+                                <td class="text-normal td-med"><span class="bom-chip-muted"><i class="material-icons" aria-hidden="true">sell</i>{{ customer.price_count }}</span></td>
+                                <td class="text-normal td-med">
+                                    {% if customer.is_active %}
+                                        <span class="bom-chip-success"><i class="material-icons" aria-hidden="true">check_circle</i>{% trans "Yes" %}</span>
+                                    {% else %}
+                                        <span class="bom-chip-muted"><i class="material-icons" aria-hidden="true">cancel</i>{% trans "No" %}</span>
+                                    {% endif %}
+                                </td>
                             </tr>
                         {% empty %}
                             <tr>
-                                <td colspan="99" style="text-align: center; padding: 5%;"><i>{% trans "No customers found." %} <a href="{% url 'bom:customer-create' %}">{% trans "Create your first customer" %}</a>.</i></td>
+                                <td colspan="99" class="bom-empty">
+                                    <div class="bom-empty-stack">
+                                        <span class="bom-empty-icon" aria-hidden="true"><i class="material-icons">groups</i></span>
+                                        <span>{% trans "No customers found." %} <a href="{% url 'bom:customer-create' %}">{% trans "Create your first customer" %}</a>.</span>
+                                    </div>
+                                </td>
                             </tr>
                         {% endfor %}
                         </tbody>

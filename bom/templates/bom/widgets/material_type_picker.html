@@ -7,13 +7,13 @@
       class="bom-type-picker-kind-btn"
       data-kind="product"
       aria-pressed="{% if widget.selected_kind == 'product' %}true{% else %}false{% endif %}"
-    >{{ widget.product_label }}</button>
+    ><i class="material-icons" aria-hidden="true">inventory_2</i>{{ widget.product_label }}</button>
     <button
       type="button"
       class="bom-type-picker-kind-btn"
       data-kind="raw"
       aria-pressed="{% if widget.selected_kind == 'raw' %}true{% else %}false{% endif %}"
-    >{{ widget.raw_label }}</button>
+    ><i class="material-icons" aria-hidden="true">science</i>{{ widget.raw_label }}</button>
   </div>
   <div class="bom-type-picker-subtypes" data-subtypes hidden>
     <label class="bom-label" for="{{ widget.attrs.id }}-subtype">{% trans "Product type" %}</label>

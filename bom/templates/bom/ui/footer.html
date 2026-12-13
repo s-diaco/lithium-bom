@@ -1,6 +1,9 @@
 <footer class="bom-footer printer-hide mt-auto border-t border-border bg-surface">
-    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-ink-muted">
-        <span>{% blocktrans with version=PROJECT_VERSION %}Lithium BoM and cost management · revision {{ version }}{% endblocktrans %}</span>
+    <div class="mx-auto flex w-[95%] max-w-[90rem] flex-wrap items-center justify-between gap-2 py-3 text-xs text-ink-muted">
+        <span class="inline-flex items-center gap-1.5">
+            <i class="material-icons bom-icon-xs text-primary" aria-hidden="true">layers</i>
+            {% blocktrans with version=PROJECT_VERSION %}Lithium BoM and cost management · revision {{ version }}{% endblocktrans %}
+        </span>
         <span dir="ltr">Copyright ©2024 - {% now 'Y' %} BargWeb.</span>
     </div>
 </footer>

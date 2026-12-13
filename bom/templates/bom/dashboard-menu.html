@@ -1,11 +1,15 @@
 {% if profile.role == 'A' %}
     <div class="relative" x-data="{ open: false }">
-        <button type="button" class="bom-nav-link" @click="open = !open">{% trans "Upload" %}<i class="material-icons text-base">arrow_drop_down</i></button>
+        <button type="button" class="bom-nav-link" @click="open = !open" aria-haspopup="true" :aria-expanded="open.toString()">
+            <i class="material-icons bom-nav-link-icon" aria-hidden="true">cloud_upload</i>
+            {% trans "Upload" %}
+            <i class="material-icons bom-icon-sm" aria-hidden="true">expand_more</i>
+        </button>
         <div x-show="open" x-cloak @click.outside="open = false" class="bom-dropdown">
-            <a href="{% url 'bom:upload-parts' %}"><i class="material-icons text-base">cloud_upload</i>{% trans "Upload materials CSV" %}</a>
-            <a href="{% url 'bom:upload-bom' %}"><i class="material-icons text-base">cloud_upload</i>{% trans "Upload bill of materials CSV (BOM)" %}</a>
+            <a href="{% url 'bom:upload-parts' %}"><i class="material-icons" aria-hidden="true">upload_file</i>{% trans "Upload materials CSV" %}</a>
+            <a href="{% url 'bom:upload-bom' %}"><i class="material-icons" aria-hidden="true">account_tree</i>{% trans "Upload bill of materials CSV (BOM)" %}</a>
             {% if profile.can_import_systemgroup %}
-                <a href="{% url 'bom:import-systemgroup-bom' %}"><i class="material-icons text-base">cloud_download</i>{% trans "Import SystemGroup BoM" %}</a>
+                <a href="{% url 'bom:import-systemgroup-bom' %}"><i class="material-icons" aria-hidden="true">cloud_sync</i>{% trans "Import SystemGroup BoM" %}</a>
             {% endif %}
         </div>
     </div>

@@ -14,29 +14,32 @@
     {% if profile.role == 'A' %}
         <div class="bom-panel-pad mx-auto max-w-2xl">
             <header class="mb-6 border-b border-border-subtle pb-5">
-                <h1 class="mb-2 text-xl font-semibold text-ink">{% trans "Exchange Rates" %}</h1>
+                <div class="mb-2 flex items-center gap-3">
+                    <span class="bom-icon-badge" aria-hidden="true"><i class="material-icons">currency_exchange</i></span>
+                    <h1 class="mb-0 text-xl font-semibold text-ink">{% trans "Exchange Rates" %}</h1>
+                </div>
                 <p class="mb-0 text-sm text-ink-muted">
                     {% blocktrans with currency=organization.currency|currency_label %}
                     Enter how many {{ currency }} equal 1 unit of each foreign currency.
                     Market rates convert Price and Shipping; customs rates convert Customs Duty only.
                     {% endblocktrans %}
                 </p>
-                <p class="mb-0 mt-3 text-sm text-ink-muted">
-                    {% trans "Organization currency" %}:
-                    <strong class="font-semibold text-ink" dir="ltr">{{ organization.currency|currency_label }}</strong>
+                <p class="mb-0 mt-3 flex items-center gap-2 text-sm text-ink-muted">
+                    <span>{% trans "Organization currency" %}:</span>
+                    <strong class="bom-chip font-semibold" dir="ltr"><i class="material-icons" aria-hidden="true">payments</i>{{ organization.currency|currency_label }}</strong>
                 </p>
             </header>
 
             <form name="exchange-rates" action="{% url 'bom:exchange-rates' %}" method="post">
                 {% csrf_token %}
                 <section class="mb-6">
-                    <h2 class="mb-4 text-base font-semibold text-ink">{% trans "Rates" %}</h2>
+                    <h2 class="mb-4 flex items-center gap-2 text-base font-semibold text-ink"><span class="bom-icon-badge-sm" aria-hidden="true"><i class="material-icons">trending_up</i></span>{% trans "Rates" %}</h2>
                     {% include 'bom/components/exchange-rates-fields.html' with exchange_rates_form=exchange_rates_form %}
                 </section>
 
                 <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-5">
-                    <a href="{% url 'bom:home' %}" class="bom-btn-ghost">{% trans "Cancel" %}</a>
-                    <button class="bom-btn-primary" type="submit" name="submit-exchange-rates">{% trans "Save" %}</button>
+                    <a href="{% url 'bom:home' %}" class="bom-btn-ghost"><i class="material-icons" aria-hidden="true">close</i>{% trans "Cancel" %}</a>
+                    <button class="bom-btn-primary" type="submit" name="submit-exchange-rates"><i class="material-icons" aria-hidden="true">save</i>{% trans "Save" %}</button>
                 </div>
             </form>
         </div>

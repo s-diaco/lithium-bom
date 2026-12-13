@@ -59,9 +59,9 @@
 <script src="{% static 'bom/js/bom-ui.js' %}"></script>
 
 {% block navbar %}
-<header class="bom-navbar printer-hide sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur">
+<header class="bom-navbar printer-hide sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur">
     <div class="bom-navbar-inner">
-        <a href="{% if user.is_authenticated %}{% url 'bom:home' %}{% else %}{% url 'login' %}{% endif %}" title="{% if is_birthday %}{% trans "Happy Birthday" %}{% else %}{% trans "Lithium" %}{% endif %} | {% trans "Home" %}" class="flex shrink-0 items-center gap-2">
+        <a href="{% if user.is_authenticated %}{% url 'bom:home' %}{% else %}{% url 'login' %}{% endif %}" title="{% if is_birthday %}{% trans "Happy Birthday" %}{% else %}{% trans "Lithium" %}{% endif %} | {% trans "Home" %}" class="bom-navbar-brand flex shrink-0 items-center gap-2">
             {% if is_birthday %}
                 <img class="bom-brand-mark bom-brand-mark-birthday" width="40" height="40" alt="{% trans "Happy Birthday" %}" src="{% static 'bom/img/lithium-birthday.svg' %}"/>
             {% else %}
@@ -103,7 +103,8 @@
         <div class="messages" role="status">
             {% for message in messages %}
                 <div class="{% if 'error' in message.tags %}bom-alert-error{% elif 'warning' in message.tags %}bom-alert-warning{% elif 'success' in message.tags %}bom-alert-success{% else %}bom-alert-info{% endif %}">
-                    {{ message.message|safe }}
+                    <i class="material-icons bom-icon-sm" aria-hidden="true">{% if 'error' in message.tags %}error{% elif 'warning' in message.tags %}warning{% elif 'success' in message.tags %}check_circle{% else %}info{% endif %}</i>
+                    <span>{{ message.message|safe }}</span>
                 </div>
             {% endfor %}
         </div>

@@ -15,20 +15,23 @@
 {% block content %}
     <div class="container-app">
         {% if profile.role == 'A' %}
-            <div class="bom-panel-pad">
-                <h1 class="mb-2 text-lg font-semibold text-ink">{% trans "Upload bill of materials (BOM)" %}</h1>
+            <div class="bom-panel-pad mx-auto max-w-3xl">
+                <header class="mb-4 flex items-center gap-3 border-b border-border-subtle pb-4">
+                    <span class="bom-icon-badge" aria-hidden="true"><i class="material-icons">upload_file</i></span>
+                    <h1 class="m-0 text-lg font-semibold text-ink">{% trans "Upload bill of materials (BOM)" %}</h1>
+                </header>
                 <p class="mb-2 text-sm text-ink-muted">{% trans "Click" %} <a href="{% static 'bom/doc/test_bom_5_intelligent.csv' %}">{% trans "a sample file for uploading a bill of materials" %}</a> {% trans "to view it. When the material or revision already exists it will be updated; if it is" %} <b>{% trans "not" %}</b> {% trans "defined it will be created." %}</p>
-                <p class="mb-4 text-sm text-ink-muted">{% trans "See CSV file requirements in the documentation" %} <a href="{% url 'bom:help' %}#bill-of-materials" target="_blank">{% trans "here" %}<i class="material-icons text-base">open_in_new</i></a>.</p>
+                <p class="mb-4 text-sm text-ink-muted">{% trans "See CSV file requirements in the documentation" %} <a class="inline-flex items-center gap-0.5" href="{% url 'bom:help' %}#bill-of-materials" target="_blank">{% trans "here" %}<i class="material-icons bom-icon-xs" aria-hidden="true">open_in_new</i></a>.</p>
 
                 <form action="{% url 'bom:upload-bom' %}" method="post" enctype="multipart/form-data">
                     {% csrf_token %}
                     <div class="mb-4 flex flex-wrap items-end gap-3">
-                        <div>
+                        <div class="min-w-0 flex-1">
                             <label class="bom-label" for="{{ bom_csv_form.file.id_for_label }}">{% trans "Select file" %}</label>
                             {{ bom_csv_form.file }}
                             {{ bom_csv_form.file.errors }}
                         </div>
-                        <button class="bom-btn-primary" type="submit">{% trans "Upload" %}</button>
+                        <button class="bom-btn-primary" type="submit"><i class="material-icons" aria-hidden="true">cloud_upload</i>{% trans "Upload" %}</button>
                     </div>
                     <div class="row items-end gap-y-3">
                         {{ upload_bom_form.parent_part_number|bom_form:'m4 s12' }}
@@ -39,8 +42,8 @@
                             {% endif %}
                         </div>
                     </div>
-                    <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
-                        <a href="{% url 'bom:materials' %}" class="bom-btn-ghost">{% trans "Cancel" %}</a>
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-4">
+                        <a href="{% url 'bom:materials' %}" class="bom-btn-ghost"><i class="material-icons" aria-hidden="true">close</i>{% trans "Cancel" %}</a>
                     </div>
                 </form>
             </div>

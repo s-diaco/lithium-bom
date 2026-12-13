@@ -10,17 +10,17 @@
     <div class="flex flex-wrap items-center gap-2"></div>
     <div class="flex flex-wrap items-center gap-2">
         <button type="button" class="bom-btn-secondary" id="overview-print-button">
-            <i class="material-icons text-base">print</i>{% trans "Print" %}
+            <i class="material-icons" aria-hidden="true">print</i>{% trans "Print" %}
         </button>
         {% if part_revision %}
         <div class="relative" x-data="{ open: false }">
             <button type="button" class="bom-btn-secondary" @click="open = !open" title="{% trans "Download" %}">
-                <i class="material-icons text-base">file_download</i>{% trans "Download" %}
+                <i class="material-icons" aria-hidden="true">download</i>{% trans "Download" %}<i class="material-icons bom-icon-xs" aria-hidden="true">expand_more</i>
             </button>
-            <div x-show="open" x-cloak @click.outside="open = false" class="bom-dropdown">
-                <a href="{% url 'bom:part-revision-export-bom' part_revision_id=part_revision.id %}">{% trans "Download BOM CSV" %}</a>
-                <a href="{% url 'bom:part-revision-export-bom-sourcing' part_revision_id=part_revision.id %}">{% trans "Download CSV (sourcing)" %}</a>
-                <a href="{% url 'bom:part-revision-export-bom-sourcing-detailed' part_revision_id=part_revision.id %}">{% trans "Download CSV (sourcing details)" %}</a>
+            <div x-show="open" x-cloak @click.outside="open = false" class="bom-dropdown bom-dropdown-end">
+                <a href="{% url 'bom:part-revision-export-bom' part_revision_id=part_revision.id %}"><i class="material-icons" aria-hidden="true">account_tree</i>{% trans "Download BOM CSV" %}</a>
+                <a href="{% url 'bom:part-revision-export-bom-sourcing' part_revision_id=part_revision.id %}"><i class="material-icons" aria-hidden="true">storefront</i>{% trans "Download CSV (sourcing)" %}</a>
+                <a href="{% url 'bom:part-revision-export-bom-sourcing-detailed' part_revision_id=part_revision.id %}"><i class="material-icons" aria-hidden="true">receipt_long</i>{% trans "Download CSV (sourcing details)" %}</a>
             </div>
         </div>
         {% endif %}
