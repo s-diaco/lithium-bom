@@ -2068,3 +2068,110 @@ class TestCustomerPricing(TransactionTestCase):
         self.assertIsNotNone(row)
         self.assertEqual(row.part_revision_id, old_rev.id)
         self.assertNotEqual(row.part_revision_id, new_rev.id)
+
+    def _revision_line(self, part_revision):
+        """Match Client HTML: LocaleMiddleware follows LANGUAGE_CODE (fa-IR)."""
+        if part_revision is None:
+            return "-"
+        with translation.override(settings.LANGUAGE_CODE):
+            labeled = translation.gettext("Rev: %(rev)s") % {
+                "rev": part_revision.revision
+            }
+        if part_revision.description:
+            return f"{labeled} · {part_revision.description}"
+        return labeled
+
+    def test_saved_price_surfaces_show_revision_inline(self):
+        """Customer-info, part Customers tab, and peer list show labeled rev · description."""
+        rev = self.part.latest()
+        rev.revision = "A"
+        rev.description = "Priced revision line"
+        rev.save(update_fields=["revision", "description"])
+        create_a_fake_customer_price(self.customer, self.part)
+        expected = self._revision_line(rev)
+
+        customer_info = self.client.get(
+            reverse("bom:customer-info", kwargs={"customer_id": self.customer.id})
+        )
+        self.assertEqual(customer_info.status_code, 200)
+        self.assertContains(customer_info, expected)
+
+        part_info = self.client.get(
+            reverse("bom:part-info", kwargs={"part_id": self.part.id}) + "#customers"
+        )
+        self.assertEqual(part_info.status_code, 200)
+        self.assertContains(part_info, expected)
+
+        preview_url = (
+            reverse(
+                "bom:part-customer-price-create-for-customer",
+                kwargs={
+                    "part_id": self.part.id,
+                    "customer_id": self.customer.id,
+                },
+            )
+            + "?from=part"
+        )
+        peer_response = self.client.get(preview_url)
+        self.assertEqual(peer_response.status_code, 200)
+        html = peer_response.content.decode()
+        peer_table = html[
+            html.find('id="customer-price-peer-table"') : html.find(
+                "</table>", html.find('id="customer-price-peer-table"')
+            )
+        ]
+        self.assertIn(expected, peer_table)
+
+    def test_saved_price_surfaces_show_dash_when_revision_null(self):
+        """Null part_revision renders '-' under the identifying cell on all three surfaces."""
+        row = create_a_fake_customer_price(self.customer, self.part)
+        row.part_revision = None
+        row.save(update_fields=["part_revision"])
+
+        customer_info = self.client.get(
+            reverse("bom:customer-info", kwargs={"customer_id": self.customer.id})
+        )
+        self.assertEqual(customer_info.status_code, 200)
+        latest = list(customer_info.context["latest_prices"])
+        self.assertEqual(len(latest), 1)
+        self.assertIsNone(latest[0].part_revision)
+        # Identifying cell secondary line is the bare dash from the null branch.
+        self.assertRegex(
+            customer_info.content.decode(),
+            r'opacity-70">\s*-\s*<',
+        )
+
+        part_info = self.client.get(
+            reverse("bom:part-info", kwargs={"part_id": self.part.id}) + "#customers"
+        )
+        self.assertEqual(part_info.status_code, 200)
+        customers = list(part_info.context["customer_prices"])
+        self.assertEqual(len(customers), 1)
+        self.assertIsNone(customers[0].part_revision)
+        self.assertRegex(
+            part_info.content.decode(),
+            r'opacity-70">\s*-\s*<',
+        )
+
+        preview_url = (
+            reverse(
+                "bom:part-customer-price-create-for-customer",
+                kwargs={
+                    "part_id": self.part.id,
+                    "customer_id": self.customer.id,
+                },
+            )
+            + "?from=part"
+        )
+        peer_response = self.client.get(preview_url)
+        self.assertEqual(peer_response.status_code, 200)
+        peer_prices = list(peer_response.context["preview"]["peer_prices"])
+        self.assertTrue(peer_prices)
+        self.assertIsNone(peer_prices[0].part_revision)
+        html = peer_response.content.decode()
+        peer_table = html[
+            html.find('id="customer-price-peer-table"') : html.find(
+                "</table>", html.find('id="customer-price-peer-table"')
+            )
+        ]
+        self.assertRegex(peer_table, r'opacity-70">\s*-\s*<')

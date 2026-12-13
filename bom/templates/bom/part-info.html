@@ -387,6 +387,13 @@
                                 <tr>
                                     <td class="text-normal td-med">
                                         <a class="font-medium" href="{% url 'bom:customer-info' customer_id=row.customer.id %}">{{ row.customer.name }}</a>
+                                        <div class="text-sm opacity-70">
+                                            {% if row.part_revision %}
+                                                {% blocktrans with rev=row.part_revision.revision %}Rev: {{ rev }}{% endblocktrans %}{% if row.part_revision.description %} · {{ row.part_revision.description }}{% endif %}
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </div>
                                     </td>
                                     <td class="text-normal td-med tabular-nums">{{ row.base_cost|money_amount|default:"-" }}</td>
                                     <td class="text-normal td-med tabular-nums">{{ row.profit_percent }}</td>
@@ -398,7 +405,7 @@
                                         <a class="bom-btn-ghost"
                                            href="{% url 'bom:part-customer-price-create-for-customer' part_id=part.id customer_id=row.customer.id %}?from=part{% if part_revision %}&part_revision_id={{ part_revision.id }}{% endif %}"
                                            aria-label="{% blocktrans with name=row.customer.name %}Add price for {{ name }}{% endblocktrans %}">
-                                            <i class="material-icons" aria-hidden="true">add_circle</i>{% trans "Add Price" %}
+                                            <i class="material-icons text-base" aria-hidden="true">add</i>{% trans "Add Price" %}
                                         </a>
                                     </td>
                                     <td class="text-normal td-small">
