@@ -13,30 +13,31 @@
     <div class="row container-app">
         <div class="col s12">
             <ul id="tabs" class="tabs tabs-fixed-width bom-tabs" role="tablist">
-                <li class="tab"><a id="user-tab" href="#user">{% trans "User" %}</a></li>
-                <li class="tab"><a id="password-reset-tab" href="#password-reset">{% trans "Reset Password" %}</a></li>
-                <li class="tab"><a id="indabom-tab" href="#indabom">{% trans "Number scheme" %}</a></li>
-                <li class="tab"><a id="organization-tab" href="#organization">{% trans "Organization" %}</a></li>
+                <li class="tab"><a id="user-tab" href="#user"><i class="material-icons" aria-hidden="true">person</i>{% trans "User" %}</a></li>
+                <li class="tab"><a id="password-reset-tab" href="#password-reset"><i class="material-icons" aria-hidden="true">lock_reset</i>{% trans "Reset Password" %}</a></li>
+                <li class="tab"><a id="indabom-tab" href="#indabom"><i class="material-icons" aria-hidden="true">tag</i>{% trans "Number scheme" %}</a></li>
+                <li class="tab"><a id="organization-tab" href="#organization"><i class="material-icons" aria-hidden="true">business</i>{% trans "Organization" %}</a></li>
             </ul>
         </div>
 
         <div id="user" class="col s12">
-            <h3>{% trans "User Info" %}</h3>
-            <form name="seller" action="{% url 'bom:settings' tab_anchor=USER_TAB %}" method="post" class="col s12">
+            <div class="bom-panel-pad">
+            <h3 class="mb-4 flex items-center gap-2.5 text-lg font-semibold text-ink"><span class="bom-icon-badge" aria-hidden="true"><i class="material-icons">manage_accounts</i></span>{% trans "User Info" %}</h3>
+            <form name="seller" action="{% url 'bom:settings' tab_anchor=USER_TAB %}" method="post" class="space-y-4">
                 {% csrf_token %}
                 <div class="row">
-                    <div class="col s12">
-                        <p>{% trans "Your role is: " %}<b>{{ user.bom_profile.get_role_display }}</b></p>
-                        <p>{% trans "Your username is: " %}<b>{{ user.username }}</b></p>
-                        <p>{% trans "To request a change in role please contact " %}<a href="mailto:{{ organization.owner.email }}">{{ organization.owner.email }}</a>{% trans " for assistance." %}</p>
+                    <div class="col s12 flex flex-wrap items-center gap-3 rounded-lg bg-surface-muted px-3.5 py-2.5 text-sm">
+                        <span class="bom-chip"><i class="material-icons" aria-hidden="true">badge</i>{% trans "Your role is: " %}{{ user.bom_profile.get_role_display }}</span>
+                        <span class="bom-chip-muted"><i class="material-icons" aria-hidden="true">alternate_email</i>{% trans "Your username is: " %}{{ user.username }}</span>
+                        <span class="text-xs text-ink-muted">{% trans "To request a change in role please contact " %}<a href="mailto:{{ organization.owner.email }}">{{ organization.owner.email }}</a>{% trans " for assistance." %}</span>
                     </div>
                 </div>
-                <div class="row">
+                <div class="row gap-y-3">
                     {{ user_form.first_name|bom_form:'s12 m4' }}
                     {{ user_form.last_name|bom_form:'s12 m4' }}
                     {{ user_form.email|bom_form:'s12 m4' }}
                 </div>
-                <div class="row">
+                <div class="row gap-y-3">
                     <div class="col s12 m4">
                         <label class="bom-label" for="id_calendar">{% trans "Calendar" %}</label>
                         <select class="bom-select" name="calendar" id="id_calendar">
@@ -54,41 +55,41 @@
                 </div>
                 <div class="row">
                     <div class="col s12 right-align">
-                        <button class="bom-btn-primary" type="submit" name="submit-edit-user">{% trans "Save" %}</button>
+                        <button class="bom-btn-primary" type="submit" name="submit-edit-user"><i class="material-icons" aria-hidden="true">save</i>{% trans "Save" %}</button>
                     </div>
                 </div>
             </form>
-            <div class="row mt-4">
-                <div class="col s12">
-                    <h4 class="mb-2 text-base font-semibold text-ink">{% trans "SystemGroup CRM" %}</h4>
-                    <p class="mb-3 text-sm text-ink-muted">
-                        {% trans "Your personal CRM login for BoM import." %}
-                    </p>
-                    {% if organization.systemgroup_import_enabled %}
-                        <p class="mb-3 text-sm text-ink-muted">{% trans "Organization import is enabled." %}
-                            {% if not organization.systemgroup_crm_base_url %}
-                                {% trans "Ask the organization owner to set the SystemGroup CRM base URL under Organization settings." %}
-                            {% elif profile.has_systemgroup_credentials %}
-                                {% blocktrans with username=profile.systemgroup_username %}Logged in to SystemGroup as {{ username }}.{% endblocktrans %}
-                                {% trans "Import material is available." %}
-                            {% else %}
-                                {% trans "Log in to unlock Import material." %}
-                            {% endif %}
-                        </p>
-                        {% if organization.systemgroup_crm_base_url %}
-                            {% url 'bom:settings' tab_anchor=USER_TAB as settings_user_url %}
-                            <a class="bom-btn-secondary" href="{% url 'bom:systemgroup-login' %}?next={{ settings_user_url|urlencode }}">
-                                {% if profile.has_systemgroup_credentials %}
-                                    {% trans "Manage SystemGroup login" %}
-                                {% else %}
-                                    {% trans "Log in to SystemGroup" %}
-                                {% endif %}
-                            </a>
+            <div class="mt-6 border-t border-border-subtle pt-5">
+                <h4 class="mb-2 flex items-center gap-2 text-base font-semibold text-ink"><span class="bom-icon-badge-sm" aria-hidden="true"><i class="material-icons">cloud_sync</i></span>{% trans "SystemGroup CRM" %}</h4>
+                <p class="mb-3 text-sm text-ink-muted">
+                    {% trans "Your personal CRM login for BoM import." %}
+                </p>
+                {% if organization.systemgroup_import_enabled %}
+                    <p class="mb-3 text-sm text-ink-muted">{% trans "Organization import is enabled." %}
+                        {% if not organization.systemgroup_crm_base_url %}
+                            {% trans "Ask the organization owner to set the SystemGroup CRM base URL under Organization settings." %}
+                        {% elif profile.has_systemgroup_credentials %}
+                            {% blocktrans with username=profile.systemgroup_username %}Logged in to SystemGroup as {{ username }}.{% endblocktrans %}
+                            {% trans "Import material is available." %}
+                        {% else %}
+                            {% trans "Log in to unlock Import material." %}
                         {% endif %}
-                    {% else %}
-                        <p class="mb-3 text-sm text-ink-muted">{% trans "Organization import is currently disabled. Ask the organization owner to enable it under Organization settings." %}</p>
+                    </p>
+                    {% if organization.systemgroup_crm_base_url %}
+                        {% url 'bom:settings' tab_anchor=USER_TAB as settings_user_url %}
+                        <a class="bom-btn-secondary" href="{% url 'bom:systemgroup-login' %}?next={{ settings_user_url|urlencode }}">
+                            <i class="material-icons" aria-hidden="true">key</i>
+                            {% if profile.has_systemgroup_credentials %}
+                                {% trans "Manage SystemGroup login" %}
+                            {% else %}
+                                {% trans "Log in to SystemGroup" %}
+                            {% endif %}
+                        </a>
                     {% endif %}
-                </div>
+                {% else %}
+                    <p class="mb-3 text-sm text-ink-muted">{% trans "Organization import is currently disabled. Ask the organization owner to enable it under Organization settings." %}</p>
+                {% endif %}
+            </div>
             </div>
         </div>
 

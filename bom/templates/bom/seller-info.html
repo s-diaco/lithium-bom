@@ -11,26 +11,27 @@
 
 {% block content %}
     <div class="container-app">
-        <div class="row" style="margin-bottom: 5px;">
-            <div class="col s12">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <h3 class="light mb-0">{% blocktrans with name=seller.name %}Seller: {{ name }}{% endblocktrans %}</h3>
-                        {% if profile.role == 'A' and seller %}
-                            <div class="flex flex-wrap gap-1">
-                                <a class="bom-btn-secondary"
-                                   href="{% url 'bom:seller-edit' seller_id=seller.id %}">
-                                    <i class="material-icons text-base">edit</i>{% trans "Edit" %}
-                                </a>
-                                <a class="bom-btn-secondary red-text" onclick="deleteSeller()">
-                                    <i class="material-icons text-base">delete</i>{% trans "Delete" %}
-                                </a>
-                            </div>
-                        {% endif %}
-                    </div>
-                    <a href="{% url 'bom:sellers' %}">{% trans "Sellers list" %}</a>
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span class="bom-icon-badge" aria-hidden="true"><i class="material-icons">storefront</i></span>
+                <div>
+                    <h3 class="m-0 text-xl font-bold tracking-tight text-ink">{% blocktrans with name=seller.name %}Seller: {{ name }}{% endblocktrans %}</h3>
+                    <a class="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-primary" href="{% url 'bom:sellers' %}">
+                        <i class="material-icons bom-icon-xs bom-icon-rtl-flip" aria-hidden="true">arrow_back</i>{% trans "Sellers list" %}
+                    </a>
                 </div>
             </div>
+            {% if profile.role == 'A' and seller %}
+                <div class="flex flex-wrap gap-1.5">
+                    <a class="bom-btn-secondary"
+                       href="{% url 'bom:seller-edit' seller_id=seller.id %}">
+                        <i class="material-icons" aria-hidden="true">edit</i>{% trans "Edit" %}
+                    </a>
+                    <a class="bom-btn-secondary red-text" onclick="deleteSeller()">
+                        <i class="material-icons" aria-hidden="true">delete</i>{% trans "Delete" %}
+                    </a>
+                </div>
+            {% endif %}
         </div>
 
         {% include 'bom/components/seller-part-list.html' with seller_parts=seller_parts profile=profile %}

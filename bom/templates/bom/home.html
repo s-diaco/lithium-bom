@@ -20,24 +20,30 @@
             {% endif %}
         </div>
         <div class="bom-hub-tools">
-            <div class="bom-hub-actions">
-                <a class="bom-btn-primary" href="{% url 'bom:materials' %}?product=0">{% trans "Raw Material" %}</a>
-                <a class="bom-btn-secondary" href="{% url 'bom:materials' %}?product=1">{% trans "Products" %}</a>
-                {% if profile.role == 'A' %}
-                    <a class="bom-btn-secondary" href="{% url 'bom:customers' %}">{% trans "customers" %}</a>
-                    <a class="bom-btn-secondary" href="{% url 'bom:create-part' %}">{% trans "New Material" %}</a>
-                    {% if profile.can_import_systemgroup %}
-                        <a class="bom-btn-secondary" href="{% url 'bom:import-systemgroup-bom' %}">{% trans "Import material" %}</a>
-                    {% endif %}
-                {% endif %}
-                <a class="bom-btn-ghost" href="{% url 'bom:report' %}">{% trans "Reports" %}</a>
-                <a class="bom-btn-ghost" href="{% url 'bom:settings' tab_anchor='user' %}">{% trans "settings" %}</a>
-            </div>
             <form class="bom-hub-jump" action="{% url 'bom:home' %}" method="get" role="search" aria-label="{% trans "Jump to part" %}">
                 <label class="bom-sr-only" for="{{ jump_form.q.id_for_label }}">{% trans "Part number" %}</label>
-                <div class="bom-hub-jump-field">{{ jump_form.q }}</div>
-                <button type="submit" class="bom-btn-secondary">{% trans "Go" %}</button>
+                <div class="bom-hub-jump-field">
+                    <span class="bom-hub-jump-icon" aria-hidden="true"><i class="material-icons">search</i></span>
+                    {{ jump_form.q }}
+                </div>
+                <button type="submit" class="bom-btn-secondary">
+                    <span>{% trans "Go" %}</span>
+                    <i class="material-icons bom-icon-rtl-flip" aria-hidden="true">arrow_forward</i>
+                </button>
             </form>
+            <div class="bom-hub-actions">
+                <a class="bom-btn-primary" href="{% url 'bom:materials' %}?product=0"><i class="material-icons" aria-hidden="true">science</i>{% trans "Raw Material" %}</a>
+                <a class="bom-btn-secondary" href="{% url 'bom:materials' %}?product=1"><i class="material-icons" aria-hidden="true">inventory_2</i>{% trans "Products" %}</a>
+                {% if profile.role == 'A' %}
+                    <a class="bom-btn-secondary" href="{% url 'bom:customers' %}"><i class="material-icons" aria-hidden="true">groups</i>{% trans "customers" %}</a>
+                    <a class="bom-btn-secondary" href="{% url 'bom:create-part' %}"><i class="material-icons" aria-hidden="true">add_circle</i>{% trans "New Material" %}</a>
+                    {% if profile.can_import_systemgroup %}
+                        <a class="bom-btn-secondary" href="{% url 'bom:import-systemgroup-bom' %}"><i class="material-icons" aria-hidden="true">cloud_sync</i>{% trans "Import material" %}</a>
+                    {% endif %}
+                {% endif %}
+                <a class="bom-btn-ghost" href="{% url 'bom:report' %}"><i class="material-icons" aria-hidden="true">analytics</i>{% trans "Reports" %}</a>
+                <a class="bom-btn-ghost" href="{% url 'bom:settings' tab_anchor='user' %}"><i class="material-icons" aria-hidden="true">tune</i>{% trans "settings" %}</a>
+            </div>
         </div>
     </div>
 </section>

@@ -1,36 +1,36 @@
 {% if user.is_authenticated and user.bom_profile.organization %}
     <div class="bom-nav-primary">
-        <a class="bom-nav-link {% if name == 'raw material' %}bom-nav-link-active{% endif %}" title="{% trans "Raw Material" %}" href="{% url 'bom:materials' %}?product=0">{% trans "Raw Material" %}</a>
-        <a class="bom-nav-link {% if name == 'products' %}bom-nav-link-active{% endif %}" title="{% trans "Products" %}" href="{% url 'bom:materials' %}?product=1">{% trans "Products" %}</a>
+        <a class="bom-nav-link {% if name == 'raw material' %}bom-nav-link-active{% endif %}" title="{% trans "Raw Material" %}" href="{% url 'bom:materials' %}?product=0">{% trans "Raw Material" %}<i class="material-icons bom-nav-link-icon" aria-hidden="true">science</i></a>
+        <a class="bom-nav-link {% if name == 'products' %}bom-nav-link-active{% endif %}" title="{% trans "Products" %}" href="{% url 'bom:materials' %}?product=1">{% trans "Products" %}<i class="material-icons bom-nav-link-icon" aria-hidden="true">inventory_2</i></a>
         {% if user.bom_profile.role == 'A' %}
-        <a class="bom-nav-link {% if name == 'customers' %}bom-nav-link-active{% endif %}" title="{% trans "customers" %}" href="{% url 'bom:customers' %}">{% trans "customers" %}</a>
+        <a class="bom-nav-link {% if name == 'customers' %}bom-nav-link-active{% endif %}" title="{% trans "customers" %}" href="{% url 'bom:customers' %}">{% trans "customers" %}<i class="material-icons bom-nav-link-icon" aria-hidden="true">groups</i></a>
         {% endif %}
         <div class="relative" x-data="{ open: false }">
             <button type="button" class="bom-nav-link {% if name == 'reports' or name == 'sellers' or name == 'overhead-prices' or name == 'exchange-rates' %}bom-nav-link-active{% endif %}" @click="open = !open" aria-haspopup="true" :aria-expanded="open.toString()">
-                {% trans "More" %}<i class="material-icons text-base">arrow_drop_down</i>
+                {% trans "More" %}<i class="material-icons bom-nav-link-icon" aria-hidden="true">apps</i><i class="material-icons bom-icon-sm" aria-hidden="true">expand_more</i>
             </button>
             <div x-show="open" x-cloak @click.outside="open = false" class="bom-dropdown">
-                <a class="{% if name == 'reports' %}bom-nav-link-active{% endif %}" href="{% url 'bom:report' %}">{% trans "Reports" %}</a>
-                <a class="{% if name == 'sellers' %}bom-nav-link-active{% endif %}" href="{% url 'bom:sellers' %}">{% trans "sellers" %}</a>
-                <a class="{% if name == 'overhead-prices' %}bom-nav-link-active{% endif %}" href="{% url 'bom:overhead-prices' %}">{% trans "Overhead prices" %}</a>
-                <a class="{% if name == 'exchange-rates' %}bom-nav-link-active{% endif %}" href="{% url 'bom:exchange-rates' %}">{% trans "Exchange Rates" %}</a>
+                <a class="{% if name == 'reports' %}bom-nav-link-active{% endif %}" href="{% url 'bom:report' %}"><i class="material-icons" aria-hidden="true">analytics</i>{% trans "Reports" %}</a>
+                <a class="{% if name == 'sellers' %}bom-nav-link-active{% endif %}" href="{% url 'bom:sellers' %}"><i class="material-icons" aria-hidden="true">storefront</i>{% trans "sellers" %}</a>
+                <a class="{% if name == 'overhead-prices' %}bom-nav-link-active{% endif %}" href="{% url 'bom:overhead-prices' %}"><i class="material-icons" aria-hidden="true">receipt_long</i>{% trans "Overhead prices" %}</a>
+                <a class="{% if name == 'exchange-rates' %}bom-nav-link-active{% endif %}" href="{% url 'bom:exchange-rates' %}"><i class="material-icons" aria-hidden="true">currency_exchange</i>{% trans "Exchange Rates" %}</a>
             </div>
         </div>
     </div>
     <div class="bom-nav-utils">
         <a class="bom-nav-link bom-nav-icon {% if name == 'settings' %}bom-nav-link-active{% endif %}" title="{% trans "settings" %}" href="{% url 'bom:settings' tab_anchor='user' %}" aria-label="{% trans "settings" %}">
-            <i class="material-icons text-base">settings</i>
+            <i class="material-icons bom-icon-md" aria-hidden="true">settings</i>
             <span class="bom-nav-icon-label">{% trans "settings" %}</span>
         </a>
         <a class="bom-nav-link bom-nav-icon {% if name == 'help' %}bom-nav-link-active{% endif %}" title="{% trans "help" %}" href="{% url 'bom:help' %}" aria-label="{% trans "help" %}">
-            <i class="material-icons text-base">help</i>
+            <i class="material-icons bom-icon-md" aria-hidden="true">help</i>
             <span class="bom-nav-icon-label">{% trans "help" %}</span>
         </a>
     </div>
 {% else %}
     <div class="bom-nav-utils">
         <a class="bom-nav-link bom-nav-icon {% if name == 'help' %}bom-nav-link-active{% endif %}" title="{% trans "help" %}" href="{% url 'bom:help' %}" aria-label="{% trans "help" %}">
-            <i class="material-icons text-base">help</i>
+            <i class="material-icons bom-icon-md" aria-hidden="true">help</i>
             <span class="bom-nav-icon-label">{% trans "help" %}</span>
         </a>
     </div>

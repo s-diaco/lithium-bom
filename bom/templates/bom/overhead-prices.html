@@ -11,9 +11,14 @@
 {% block content %}
 <div class="container-app">
     {% if profile.role == 'A' %}
-        <div class="bom-panel-pad max-w-3xl">
-            <h2 class="mb-2 text-xl font-semibold text-ink">{% trans "Overhead prices" %}</h2>
-            <p class="bom-help mb-3">{% trans "Overhead is added once per product of this type, and also rolls up from child products." %}</p>
+        <div class="bom-panel-pad mx-auto max-w-3xl">
+            <header class="mb-4 flex items-start gap-3 border-b border-border-subtle pb-4">
+                <span class="bom-icon-badge" aria-hidden="true"><i class="material-icons">receipt_long</i></span>
+                <div>
+                    <h2 class="mb-1 text-xl font-semibold text-ink">{% trans "Overhead prices" %}</h2>
+                    <p class="bom-help m-0">{% trans "Overhead is added once per product of this type, and also rolls up from child products." %}</p>
+                </div>
+            </header>
             <form name="overhead-prices" action="{% url 'bom:overhead-prices' %}" method="post">
                 {% csrf_token %}
                 {{ overhead_price_formset.management_form }}
@@ -28,7 +33,7 @@
                         <tbody>
                         {% for form in overhead_price_formset %}
                             <tr>
-                                <td>{{ form.id }}{% trans form.instance.name %}</td>
+                                <td class="font-medium">{{ form.id }}{% trans form.instance.name %}</td>
                                 <td>{{ form.overhead }}</td>
                             </tr>
                         {% endfor %}
@@ -36,7 +41,7 @@
                     </table>
                 </div>
                 <div class="mt-4 flex flex-wrap items-center justify-end gap-2">
-                    <button class="bom-btn-primary" type="submit" name="submit-overhead-prices">{% trans "Save" %}</button>
+                    <button class="bom-btn-primary" type="submit" name="submit-overhead-prices"><i class="material-icons" aria-hidden="true">save</i>{% trans "Save" %}</button>
                 </div>
             </form>
         </div>

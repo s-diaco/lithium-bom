@@ -13,13 +13,13 @@
             <div class="bom-login-form">
                 <div class="mb-6 flex flex-col items-center text-center">
                     <img class="bom-brand-mark" src="{% static 'bom/img/lithium.png' %}" width="48" height="48" alt="Lithium">
-                    <h1 class="mt-3 text-xl font-semibold text-ink">{% trans "Login" %}</h1>
+                    <h1 class="mt-3 text-xl font-semibold tracking-tight text-ink">{% trans "Login" %}</h1>
                     <p class="mt-1 text-sm text-ink-muted">{% trans "Sign in with your account to continue." %}</p>
                 </div>
                 <form method="post" class="space-y-4">
                     {% csrf_token %}
                     {% if form.non_field_errors %}
-                    <p class="bom-error">{{ form.non_field_errors.0 }}</p>
+                    <p class="bom-alert-error"><i class="material-icons bom-icon-sm" aria-hidden="true">error</i><span>{{ form.non_field_errors.0 }}</span></p>
                     {% endif %}
                     <div>
                         <label class="bom-sr-only" for="id_username">{% trans "Username" %}</label>
@@ -41,15 +41,21 @@
                                 :aria-label="show ? '{% trans "Hide password" %}' : '{% trans "Show password" %}'"
                                 :aria-pressed="show.toString()"
                             >
-                                <i class="material-icons text-base" aria-hidden="true" x-text="show ? 'visibility_off' : 'visibility'"></i>
+                                <i class="material-icons bom-icon-sm" aria-hidden="true" x-text="show ? 'visibility_off' : 'visibility'"></i>
                             </button>
                         </div>
                         {% if form.password.errors %}<p class="bom-error">{{ form.password.errors.0 }}</p>{% endif %}
                     </div>
-                    <button class="bom-btn-primary w-full" type="submit">{% trans "Login" %}</button>
+                    <button class="bom-btn-primary w-full" type="submit">
+                        <i class="material-icons" aria-hidden="true">login</i>
+                        {% trans "Login" %}
+                    </button>
                 </form>
                 <p class="mt-6 text-center text-sm text-ink-muted">
-                    <a href="{% url 'signup' %}">{% trans "Register" %}</a>
+                    <a class="inline-flex items-center gap-1 font-medium" href="{% url 'signup' %}">
+                        <i class="material-icons bom-icon-xs" aria-hidden="true">person_add</i>
+                        {% trans "Register" %}
+                    </a>
                 </p>
             </div>
             <div class="bom-login-photo" style="background-image: url('{% static 'bom/img/login-side.webp' %}');" role="img" aria-hidden="true"></div>

@@ -5,7 +5,7 @@
 @font-face {
   font-family: 'Material Icons';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 100 700;
   font-display: block;
   src: url(/static/bom/font/MaterialSymbolsRounded[FILL,GRAD,opsz,wght].woff2) format('woff2');
 }
@@ -14,15 +14,19 @@
   font-family: 'Material Icons';
   font-weight: normal;
   font-style: normal;
-  font-size: 24px;
+  font-size: 20px;
   line-height: 1;
   letter-spacing: normal;
   text-transform: none;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   white-space: nowrap;
   word-wrap: normal;
   direction: ltr;
   -webkit-font-smoothing: antialiased;
+  font-variation-settings: 'FILL' 0, 'wght' 450, 'GRAD' 0, 'opsz' 20;
+  transition: font-variation-settings 0.18s ease, transform 0.18s ease, color 0.18s ease;
   /* Hide ligature names until the icon face is actually ready (not just past block). */
   visibility: hidden;
   /* Reserve final glyph box while hidden — fallback ligature metrics must not reflow the navbar. */
@@ -35,6 +39,33 @@
 
 html.material-icons-ready .material-icons {
   visibility: visible;
+}
+
+/* Fill active navigation, tab, and status icons subtly using the variable FILL axis. */
+.bom-nav-link-active > .material-icons,
+.tabs .tab a.active > .material-icons,
+.bom-icon-filled {
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+}
+
+.bom-icon-xs {
+  font-size: 16px;
+}
+
+.bom-icon-sm {
+  font-size: 18px;
+}
+
+.bom-icon-md {
+  font-size: 20px;
+}
+
+.bom-icon-lg {
+  font-size: 22px;
+}
+
+[dir="rtl"] .bom-icon-rtl-flip {
+  transform: scaleX(-1);
 }
 
 @media print {
@@ -53,5 +84,5 @@ html.material-icons-ready .material-icons {
   font-size: 1.15em;
   line-height: 1;
   vertical-align: middle;
-  transform: translateY(0.08em);
+  transform: translateY(0.04em);
 }

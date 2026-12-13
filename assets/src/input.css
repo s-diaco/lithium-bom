@@ -93,9 +93,9 @@
   --color-cat-rose: #c01048;
   --color-cat-slate: #475467;
 
-  --shadow-panel: 0 1px 2px rgb(19 26 22 / 0.06), 0 1px 1px rgb(19 26 22 / 0.04);
-  --shadow-raised: 0 4px 8px -2px rgb(19 26 22 / 0.08), 0 2px 4px -2px rgb(19 26 22 / 0.04);
-  --shadow-overlay: 0 12px 20px -4px rgb(19 26 22 / 0.12), 0 4px 8px -4px rgb(19 26 22 / 0.06);
+  --shadow-panel: 0 1px 2px rgb(19 26 22 / 0.04), 0 4px 12px -4px rgb(19 26 22 / 0.06);
+  --shadow-raised: 0 4px 12px -2px rgb(19 26 22 / 0.08), 0 2px 4px -2px rgb(19 26 22 / 0.04);
+  --shadow-overlay: 0 16px 32px -6px rgb(19 26 22 / 0.14), 0 6px 12px -4px rgb(19 26 22 / 0.06);
 }
 
 /* Light is the default (tokens above). Dark remaps surfaces only — same Lithium green brand. */
@@ -150,9 +150,9 @@ html.dark {
   --color-cat-rose: #fd6f8e;
   --color-cat-slate: #98a2b3;
 
-  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.35), 0 1px 1px rgb(0 0 0 / 0.25);
-  --shadow-raised: 0 4px 8px -2px rgb(0 0 0 / 0.45), 0 2px 4px -2px rgb(0 0 0 / 0.3);
-  --shadow-overlay: 0 12px 20px -4px rgb(0 0 0 / 0.55), 0 4px 8px -4px rgb(0 0 0 / 0.35);
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 12px -4px rgb(0 0 0 / 0.35);
+  --shadow-raised: 0 6px 16px -4px rgb(0 0 0 / 0.5), 0 2px 6px -2px rgb(0 0 0 / 0.35);
+  --shadow-overlay: 0 16px 32px -6px rgb(0 0 0 / 0.65), 0 6px 12px -4px rgb(0 0 0 / 0.4);
 }
 
 html.dark [data-bom-theme-toggle] [data-icon-when-light] {
@@ -437,49 +437,131 @@ html.dark .bom-brand-mark {
 
 @layer components {
   .bom-page {
-    @apply mx-auto w-[95%] max-w-[90rem] py-5;
+    @apply mx-auto w-[95%] max-w-[90rem] py-6;
   }
 
   .bom-panel {
-    @apply rounded-lg border border-border bg-surface;
+    @apply rounded-xl border border-border bg-surface;
     box-shadow: var(--shadow-panel);
   }
 
   .bom-panel-pad {
-    @apply rounded-lg border border-border bg-surface p-4 sm:p-5;
+    @apply rounded-xl border border-border bg-surface p-4 sm:p-6;
     box-shadow: var(--shadow-panel);
   }
 
+  .bom-icon-badge {
+    @apply inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-light text-primary;
+  }
+
+  .bom-icon-badge-sm {
+    @apply inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-primary-light text-primary;
+  }
+
+  .bom-icon-badge-sm .material-icons {
+    font-size: 18px;
+  }
+
+  .bom-section-title {
+    @apply flex items-center gap-2.5 text-lg font-semibold tracking-tight text-ink;
+  }
+
   .bom-btn {
-    @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3.5 text-sm font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .bom-btn-primary {
-    @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors bg-primary text-white hover:bg-primary-hover hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3.5 text-sm font-medium transition-all duration-150 bg-primary text-white hover:bg-primary-hover hover:text-white active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50;
+    background-image: linear-gradient(180deg, color-mix(in srgb, white 10%, var(--color-primary)) 0%, var(--color-primary) 100%);
+    box-shadow: 0 1px 2px rgb(0 113 60 / 0.28), 0 2px 6px -1px rgb(0 113 60 / 0.16);
+  }
+
+  .bom-btn-primary:hover {
+    background-image: linear-gradient(180deg, color-mix(in srgb, white 6%, var(--color-primary-hover)) 0%, var(--color-primary-hover) 100%);
+    box-shadow: 0 2px 6px rgb(0 113 60 / 0.3), 0 4px 10px -2px rgb(0 113 60 / 0.18);
   }
 
   .bom-btn-secondary {
-    @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-border bg-surface px-3 text-sm font-medium text-ink transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-3.5 text-sm font-medium text-ink transition-all duration-150 hover:border-border-strong hover:bg-surface-muted hover:text-ink active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50;
+    box-shadow: 0 1px 2px rgb(19 26 22 / 0.04);
   }
 
   .bom-btn-danger {
-    @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-danger px-3 text-sm font-medium text-white transition-colors hover:bg-red-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-danger px-3.5 text-sm font-medium text-white transition-all duration-150 hover:bg-red-800 hover:text-white active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50;
+    box-shadow: 0 1px 2px rgb(180 35 24 / 0.25);
   }
 
   .bom-btn-ghost {
-    @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium text-ink-muted transition-all duration-150 hover:bg-surface-muted hover:text-ink active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .bom-btn-icon {
-    @apply inline-flex size-9 items-center justify-center rounded-md text-primary hover:bg-primary-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+    @apply inline-flex size-9 items-center justify-center rounded-lg text-primary transition-all duration-150 hover:bg-primary-light active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+  }
+
+  .bom-btn-icon-danger {
+    @apply inline-flex size-8 items-center justify-center rounded-lg text-ink-muted transition-all duration-150 hover:bg-danger-light hover:text-danger active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+  }
+
+  .bom-btn-primary .material-icons,
+  .bom-btn-secondary .material-icons,
+  .bom-btn-danger .material-icons,
+  .bom-btn-ghost .material-icons {
+    font-size: 18px;
+  }
+
+  .bom-btn-icon .material-icons,
+  .bom-btn-icon-danger .material-icons {
+    font-size: 19px;
   }
 
   .bom-input {
-    @apply block h-9 w-full rounded-md border-border bg-surface text-ink shadow-sm focus:border-primary focus:ring-primary text-sm;
+    @apply block h-9.5 w-full rounded-lg border-border bg-surface text-ink shadow-2xs transition-colors hover:border-border-strong focus:border-primary focus:ring-2 focus:ring-primary/20 text-sm;
+  }
+
+  .bom-input-icon-wrap {
+    position: relative;
+  }
+
+  .bom-input-icon-wrap .bom-input {
+    padding-inline-start: 2.35rem;
+  }
+
+  .bom-input-icon {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 1;
+    display: inline-flex;
+    width: 2.35rem;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-ink-subtle);
+    pointer-events: none;
+    transition: color 0.15s ease;
+  }
+
+  .bom-input-icon .material-icons {
+    font-size: 18px;
+  }
+
+  .bom-input-icon-wrap:focus-within .bom-input-icon {
+    color: var(--color-primary);
   }
 
   .bom-login-page {
-    @apply flex min-h-screen items-center justify-center px-4 py-10;
+    @apply relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10;
+    background:
+      radial-gradient(ellipse 65% 50% at 50% 15%, color-mix(in srgb, var(--color-primary) 12%, transparent), transparent 70%),
+      radial-gradient(ellipse 45% 40% at 85% 90%, color-mix(in srgb, var(--color-primary-200) 28%, transparent), transparent 65%),
+      var(--color-canvas);
+  }
+
+  html.dark .bom-login-page {
+    background:
+      radial-gradient(ellipse 65% 50% at 50% 15%, color-mix(in srgb, var(--color-primary) 16%, transparent), transparent 70%),
+      radial-gradient(ellipse 45% 40% at 15% 85%, color-mix(in srgb, var(--color-primary-800) 45%, transparent), transparent 65%),
+      var(--color-canvas);
   }
 
   /* Authenticated SystemGroup login: center under the app navbar. */
@@ -492,12 +574,12 @@ html.dark .bom-brand-mark {
   }
 
   .bom-login {
-    @apply flex w-full max-w-4xl overflow-hidden rounded-lg border border-border bg-surface;
-    box-shadow: var(--shadow-panel);
+    @apply flex w-full max-w-4xl overflow-hidden rounded-2xl border border-border bg-surface;
+    box-shadow: var(--shadow-overlay);
   }
 
   .bom-login-form {
-    @apply flex w-full flex-col justify-center px-6 py-8 sm:px-8 lg:w-1/2;
+    @apply flex w-full flex-col justify-center px-6 py-9 sm:px-10 lg:w-1/2;
   }
 
   .bom-login-photo {
@@ -536,9 +618,13 @@ html.dark .bom-brand-mark {
     width: 2.5rem;
     align-items: center;
     justify-content: center;
-    color: var(--color-ink-muted);
+    color: var(--color-ink-subtle);
     pointer-events: none;
-    font-size: 1.25rem;
+    transition: color 0.15s ease;
+  }
+
+  .bom-login-field:focus-within .bom-login-field-icon {
+    color: var(--color-primary);
   }
 
   .bom-password-toggle {
@@ -554,6 +640,7 @@ html.dark .bom-brand-mark {
     background: transparent;
     color: var(--color-ink-muted);
     cursor: pointer;
+    transition: color 0.15s ease;
   }
 
   .bom-password-toggle:hover,
@@ -574,11 +661,11 @@ html.dark .bom-brand-mark {
   }
 
   .bom-select {
-    @apply block h-9 w-full rounded-md border-border bg-surface text-ink shadow-sm focus:border-primary focus:ring-primary text-sm;
+    @apply block h-9.5 w-full rounded-lg border-border bg-surface text-ink shadow-2xs transition-colors hover:border-border-strong focus:border-primary focus:ring-2 focus:ring-primary/20 text-sm;
   }
 
   .bom-label {
-    @apply mb-1 block text-sm font-medium text-ink;
+    @apply mb-1.5 block text-xs font-medium text-ink-muted;
   }
 
   .bom-help {
@@ -592,8 +679,9 @@ html.dark .bom-brand-mark {
   .bom-table-wrap {
     /* overflow-x alone forces overflow-y to auto and breaks viewport sticky;
        scroll the wrap itself so thead sticky top-0 works for long tables */
-    @apply overflow-auto rounded-lg border border-border bg-surface;
+    @apply overflow-auto rounded-xl border border-border bg-surface;
     max-height: calc(100dvh - 13rem);
+    box-shadow: var(--shadow-panel);
   }
 
   .bom-table-wrap--fit {
@@ -606,19 +694,35 @@ html.dark .bom-brand-mark {
   }
 
   .bom-table thead th {
-    @apply sticky top-0 z-10 border-b border-border-strong bg-surface-sunken px-2 py-2 text-start text-xs font-semibold text-ink-muted;
+    @apply sticky top-0 z-10 border-b border-border bg-surface-sunken px-3 py-2.5 text-start text-xs font-semibold tracking-wide text-ink-muted;
+  }
+
+  .bom-table thead th:first-child {
+    border-start-start-radius: 0.7rem;
+  }
+
+  .bom-table thead th:last-child {
+    border-start-end-radius: 0.7rem;
   }
 
   .bom-table tbody td {
-    @apply border-b border-border-subtle px-2 py-1.5 align-middle;
+    @apply border-b border-border-subtle px-3 py-2 align-middle transition-colors duration-100;
+  }
+
+  .bom-table tbody tr:last-child td {
+    @apply border-b-0;
   }
 
   .bom-table tfoot td {
-    @apply border-t border-border-strong bg-surface-sunken px-2 py-1.5 align-middle font-semibold;
+    @apply border-t border-border-strong bg-surface-sunken px-3 py-2 align-middle font-semibold;
   }
 
   .bom-table tbody tr:hover {
-    @apply bg-surface-muted;
+    background-color: color-mix(in srgb, var(--color-primary-light) 45%, var(--color-surface));
+  }
+
+  html.dark .bom-table tbody tr:hover {
+    background-color: var(--color-surface-muted);
   }
 
   .bom-table tbody tr.selected {
@@ -627,27 +731,64 @@ html.dark .bom-brand-mark {
 
   .bom-table.tight td,
   .bom-table.tight th {
-    @apply px-1.5 py-1;
+    @apply px-2 py-1.5;
   }
 
   .bom-table.single-line td {
     @apply whitespace-nowrap;
   }
 
+  .bom-row-actions {
+    @apply inline-flex items-center gap-0.5;
+  }
+
   .bom-action-bar {
-    @apply mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3;
+    @apply mb-3.5 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border bg-surface px-3.5 py-2.5;
+    box-shadow: var(--shadow-panel);
   }
 
   .bom-chip {
-    @apply inline-flex items-center rounded-full bg-primary-light px-2 py-0.5 text-xs font-medium text-primary;
+    @apply inline-flex items-center gap-1 rounded-full bg-primary-light px-2.5 py-0.5 text-xs font-medium text-primary;
   }
 
   .bom-chip-muted {
-    @apply inline-flex items-center rounded-full bg-surface-muted px-2 py-0.5 text-xs font-medium text-ink-muted;
+    @apply inline-flex items-center gap-1 rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-ink-muted;
+  }
+
+  .bom-chip-success {
+    @apply inline-flex items-center gap-1 rounded-full border border-success-border bg-success-light px-2.5 py-0.5 text-xs font-medium text-success;
+  }
+
+  .bom-chip-warning {
+    @apply inline-flex items-center gap-1 rounded-full border border-warning-border bg-warning-light px-2.5 py-0.5 text-xs font-medium text-warning;
+  }
+
+  .bom-chip-danger {
+    @apply inline-flex items-center gap-1 rounded-full border border-danger-border bg-danger-light px-2.5 py-0.5 text-xs font-medium text-danger;
+  }
+
+  .bom-chip .material-icons,
+  .bom-chip-muted .material-icons,
+  .bom-chip-success .material-icons,
+  .bom-chip-warning .material-icons,
+  .bom-chip-danger .material-icons {
+    font-size: 14px;
   }
 
   .bom-empty {
-    @apply py-12 text-center text-sm text-ink-muted;
+    @apply py-14 text-center text-sm text-ink-muted;
+  }
+
+  .bom-empty-stack {
+    @apply flex flex-col items-center justify-center gap-2.5;
+  }
+
+  .bom-empty-icon {
+    @apply inline-flex size-12 items-center justify-center rounded-2xl bg-surface-muted text-ink-subtle;
+  }
+
+  .bom-empty-icon .material-icons {
+    font-size: 26px;
   }
 
   .bom-tabs {
@@ -663,11 +804,22 @@ html.dark .bom-brand-mark {
   }
 
   .bom-nav-link {
-    @apply inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink;
+    @apply inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-muted transition-all duration-150 hover:bg-surface-muted hover:text-ink;
+  }
+
+  .bom-nav-link-icon {
+    order: -1;
+    font-size: 18px;
+    opacity: 0.85;
+  }
+
+  .bom-nav-link:hover .bom-nav-link-icon,
+  .bom-nav-link-active .bom-nav-link-icon {
+    opacity: 1;
   }
 
   .bom-nav-link-active {
-    @apply bg-primary-light font-medium text-primary;
+    @apply bg-primary-light font-semibold text-primary;
   }
 
   .bom-nav-icon {
@@ -675,7 +827,8 @@ html.dark .bom-brand-mark {
   }
 
   .bom-dropdown {
-    @apply absolute z-50 mt-1 min-w-48 rounded-md border border-border bg-surface py-1 shadow-lg;
+    @apply absolute z-50 mt-1.5 min-w-52 rounded-xl border border-border bg-surface p-1.5;
+    box-shadow: var(--shadow-overlay);
   }
 
   .bom-dropdown-end {
@@ -684,43 +837,55 @@ html.dark .bom-brand-mark {
 
   .bom-dropdown a,
   .bom-dropdown button {
-    @apply flex w-full items-center gap-2 px-3 py-2 text-start text-sm text-ink hover:bg-surface-muted;
+    @apply flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-sm text-ink transition-colors hover:bg-surface-muted;
+  }
+
+  .bom-dropdown a .material-icons,
+  .bom-dropdown button .material-icons {
+    font-size: 18px;
+    color: var(--color-ink-muted);
+  }
+
+  .bom-dropdown a:hover .material-icons,
+  .bom-dropdown button:hover .material-icons,
+  .bom-dropdown .bom-nav-link-active .material-icons {
+    color: var(--color-primary);
   }
 
   .bom-dropdown .bom-nav-link-active {
-    @apply rounded-md bg-primary-light font-medium text-primary;
+    @apply rounded-lg bg-primary-light font-medium text-primary;
   }
 
   .bom-alert {
-    @apply rounded-md border px-3 py-2 text-sm;
+    @apply flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm;
   }
 
   .bom-alert-error {
-    @apply rounded-md border border-danger-border bg-danger-light px-3 py-2 text-sm text-danger;
+    @apply flex items-center gap-2.5 rounded-xl border border-danger-border bg-danger-light px-3.5 py-2.5 text-sm text-danger;
   }
 
   .bom-alert-warning {
-    @apply rounded-md border border-warning-border bg-warning-light px-3 py-2 text-sm text-warning;
+    @apply flex items-center gap-2.5 rounded-xl border border-warning-border bg-warning-light px-3.5 py-2.5 text-sm text-warning;
   }
 
   .bom-alert-success {
-    @apply rounded-md border border-success-border bg-success-light px-3 py-2 text-sm text-success;
+    @apply flex items-center gap-2.5 rounded-xl border border-success-border bg-success-light px-3.5 py-2.5 text-sm text-success;
   }
 
   .bom-alert-info {
-    @apply rounded-md border border-info-border bg-info-light px-3 py-2 text-sm text-info;
+    @apply flex items-center gap-2.5 rounded-xl border border-info-border bg-info-light px-3.5 py-2.5 text-sm text-info;
   }
 
   .bom-pagination {
-    @apply flex flex-nowrap items-center gap-2 pt-3 text-xs;
+    @apply flex flex-nowrap items-center gap-2 pt-3.5 text-xs;
   }
 
   .bom-pagination-controls {
-    @apply flex shrink-0 flex-nowrap items-center gap-0.5;
+    @apply flex shrink-0 flex-nowrap items-center gap-1;
   }
 
   .bom-pagination-btn {
-    @apply inline-flex size-7 shrink-0 items-center justify-center rounded-md text-primary hover:bg-primary-light;
+    @apply inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-transparent text-primary transition-colors hover:border-border hover:bg-primary-light;
   }
 
   .bom-pagination-btn .material-icons {
@@ -732,7 +897,7 @@ html.dark .bom-brand-mark {
   }
 
   .bom-pagination-per-page {
-    @apply inline-flex h-7 shrink-0 cursor-pointer items-center gap-0.5 rounded-md text-primary hover:bg-primary-light;
+    @apply inline-flex h-8 shrink-0 cursor-pointer items-center gap-0.5 rounded-lg border border-border bg-surface px-1.5 text-primary transition-colors hover:bg-primary-light;
   }
 
   .bom-pagination-per-page-field {
@@ -748,7 +913,7 @@ html.dark .bom-brand-mark {
   }
 
   .bom-pagination-per-page-icon {
-    @apply flex size-7 shrink-0 items-center justify-center text-base leading-none;
+    @apply flex size-6 shrink-0 items-center justify-center text-base leading-none;
   }
 
   .bom-dl {
@@ -788,20 +953,24 @@ html.dark .bom-brand-mark {
 }
 
 .bom-type-picker-kind {
-  @apply relative inline-grid max-w-md grid-cols-2 rounded-md border border-border bg-surface-muted p-0.5;
+  @apply relative inline-grid max-w-md grid-cols-2 rounded-xl border border-border bg-surface-muted p-1;
 }
 
 .bom-type-picker-thumb {
-  @apply pointer-events-none absolute inset-y-0.5 w-[calc(50%-0.125rem)] rounded-[0.3125rem] bg-surface shadow-sm transition-[inset-inline-start,transform] duration-200 ease-out;
-  inset-inline-start: 0.125rem;
+  @apply pointer-events-none absolute inset-y-1 w-[calc(50%-0.25rem)] rounded-lg bg-surface shadow-sm transition-[inset-inline-start,transform] duration-200 ease-out;
+  inset-inline-start: 0.25rem;
 }
 
 .bom-type-picker-thumb[data-at="raw"] {
-  inset-inline-start: calc(50% + 0.0625rem);
+  inset-inline-start: calc(50% + 0.02rem);
 }
 
 .bom-type-picker-kind-btn {
-  @apply relative z-10 h-9 rounded-[0.3125rem] px-3 text-sm font-medium text-ink-muted transition-colors duration-200;
+  @apply relative z-10 inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3.5 text-sm font-medium text-ink-muted transition-colors duration-200;
+}
+
+.bom-type-picker-kind-btn .material-icons {
+  font-size: 18px;
 }
 
 .bom-type-picker-kind-btn:hover {
@@ -809,7 +978,7 @@ html.dark .bom-brand-mark {
 }
 
 .bom-type-picker-kind-btn[aria-pressed="true"] {
-  @apply text-ink;
+  @apply font-semibold text-primary;
 }
 
 .bom-type-picker-kind-btn:focus-visible {
@@ -973,19 +1142,37 @@ ul.errorlist {
 }
 
 /* Navbar: unlayered so visibility cannot lose to Tailwind utilities */
+.bom-navbar {
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 1px 0 var(--color-border), 0 4px 14px -8px rgb(19 26 22 / 0.12);
+}
+
+html.dark .bom-navbar {
+  box-shadow: 0 1px 0 var(--color-border), 0 4px 16px -8px rgb(0 0 0 / 0.55);
+}
+
 .bom-navbar-inner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
-  min-height: 3.5rem;
-  padding: 0.25rem 0.75rem;
+  min-height: 3.75rem;
+  padding: 0.35rem 0.75rem;
 }
 
 @media (min-width: 640px) {
   .bom-navbar-inner {
-    padding-inline: 1rem;
+    padding-inline: 1.25rem;
   }
+}
+
+.bom-navbar-brand {
+  transition: transform 0.18s ease;
+}
+
+.bom-navbar-brand:hover {
+  transform: scale(1.04);
 }
 
 .bom-navbar-title {
@@ -995,7 +1182,10 @@ ul.errorlist {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 0.875rem;
+  font-weight: 500;
   color: var(--color-ink-muted);
+  padding-inline-start: 0.75rem;
+  border-inline-start: 1px solid var(--color-border);
 }
 
 .bom-nav-checkbox {
@@ -1017,9 +1207,10 @@ ul.errorlist {
   justify-content: center;
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: 0.375rem;
+  border-radius: 0.5rem;
   color: var(--color-primary);
   cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
 .bom-nav-toggle:hover {
@@ -1055,7 +1246,7 @@ ul.errorlist {
 }
 
 .bom-nav-account-caret {
-  margin-inline-start: -0.25rem;
+  margin-inline-start: -0.2rem;
 }
 
 .bom-nav-icon-label {
@@ -1112,18 +1303,18 @@ ul.errorlist {
   .bom-nav-account {
     flex-direction: row;
     align-items: center;
-    gap: 0.125rem;
+    gap: 0.2rem;
   }
 
   .bom-nav-utils {
-    margin-inline-start: 0.35rem;
-    padding-inline-start: 0.65rem;
+    margin-inline-start: 0.4rem;
+    padding-inline-start: 0.7rem;
     border-inline-start: 1px solid var(--color-border);
   }
 
   .bom-nav-account {
-    margin-inline-start: 0.35rem;
-    padding-inline-start: 0.65rem;
+    margin-inline-start: 0.4rem;
+    padding-inline-start: 0.7rem;
     border-inline-start: 1px solid var(--color-border);
   }
 
@@ -1137,10 +1328,10 @@ ul.errorlist {
 }
 
 .container-app {
-  @apply mx-auto w-[95%] max-w-[90rem] py-5;
+  @apply mx-auto w-[95%] max-w-[90rem] py-6;
 }
 
-/* Staff home hub — one composition, brand-first, no card grid. */
+/* Staff home hub — one composition, brand-first, elevated command search & icon actions. */
 .bom-hub {
   position: relative;
   display: flex;
@@ -1156,15 +1347,16 @@ ul.errorlist {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 70% 55% at 50% 28%, color-mix(in srgb, var(--color-primary) 14%, transparent), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 80% 90%, color-mix(in srgb, var(--color-primary-200) 35%, transparent), transparent 65%),
+    radial-gradient(ellipse 68% 52% at 50% 24%, color-mix(in srgb, var(--color-primary) 15%, transparent), transparent 70%),
+    radial-gradient(ellipse 48% 38% at 82% 88%, color-mix(in srgb, var(--color-primary-200) 38%, transparent), transparent 65%),
+    radial-gradient(ellipse 40% 35% at 15% 75%, color-mix(in srgb, var(--color-primary-100) 40%, transparent), transparent 65%),
     linear-gradient(180deg, var(--color-surface-muted) 0%, var(--color-canvas) 55%, var(--color-canvas) 100%);
 }
 
 html.dark .bom-hub-atmosphere {
   background:
-    radial-gradient(ellipse 70% 55% at 50% 28%, color-mix(in srgb, var(--color-primary) 18%, transparent), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 20% 85%, color-mix(in srgb, var(--color-primary-800) 50%, transparent), transparent 65%),
+    radial-gradient(ellipse 68% 52% at 50% 24%, color-mix(in srgb, var(--color-primary) 20%, transparent), transparent 70%),
+    radial-gradient(ellipse 48% 38% at 20% 85%, color-mix(in srgb, var(--color-primary-800) 55%, transparent), transparent 65%),
     linear-gradient(180deg, var(--color-surface-sunken) 0%, var(--color-canvas) 60%, var(--color-canvas) 100%);
 }
 
@@ -1173,11 +1365,11 @@ html.dark .bom-hub-atmosphere {
   z-index: 1;
   display: flex;
   /* Wide enough for admin actions including Import material in one row. */
-  width: min(56rem, 100%);
+  width: min(58rem, 100%);
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 1.25rem;
+  gap: 1.5rem;
   animation: bom-hub-enter 0.55s ease-out both;
 }
 
@@ -1206,35 +1398,45 @@ html.dark .bom-hub-atmosphere {
 
 .bom-hub-tools {
   display: flex;
-  width: fit-content;
-  max-width: 100%;
+  width: min(48rem, 100%);
   flex-direction: column;
   align-items: stretch;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
-  animation: bom-hub-enter 0.55s ease-out 0.16s both;
+  gap: 1rem;
+  margin-top: 0.25rem;
+  animation: bom-hub-enter 0.35s ease-out 0.08s both;
 }
 
 .bom-hub-actions {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 0.5rem;
 }
 
-/* Narrow viewports: allow wrap so buttons stay usable. */
-@media (max-width: 639px) {
-  .bom-hub-actions {
-    flex-wrap: wrap;
-  }
+.bom-hub-actions > a {
+  height: 2.5rem;
+  padding-inline: 1rem;
+  border-radius: 0.75rem;
 }
 
 .bom-hub-jump {
   display: flex;
   width: 100%;
-  align-items: stretch;
+  align-items: center;
   gap: 0.5rem;
+  padding: 0.4rem;
+  border-radius: 0.95rem;
+  border: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-raised);
   text-align: start;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.bom-hub-jump:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-raised), 0 0 0 3px color-mix(in srgb, var(--color-primary) 16%, transparent);
 }
 
 .bom-hub-jump-field {
@@ -1243,13 +1445,46 @@ html.dark .bom-hub-atmosphere {
   min-width: 0;
 }
 
-.bom-hub-jump .bom-input {
+.bom-hub-jump-field .bom-input {
   width: 100%;
+  height: 2.5rem;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding-inline-start: 2.5rem;
   text-align: start;
+  font-size: 0.9375rem;
+}
+
+.bom-hub-jump-field .bom-input:focus {
+  outline: none;
+  box-shadow: none;
+  --tw-ring-shadow: 0 0 #0000;
+}
+
+.bom-hub-jump-icon {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 1;
+  display: inline-flex;
+  width: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-ink-subtle);
+  pointer-events: none;
+  transition: color 0.15s ease;
+}
+
+.bom-hub-jump:focus-within .bom-hub-jump-icon {
+  color: var(--color-primary);
 }
 
 .bom-hub-jump .bom-btn-secondary {
   flex-shrink: 0;
+  height: 2.5rem;
+  border-radius: 0.65rem;
+  padding-inline: 1rem;
 }
 
 @keyframes bom-hub-enter {
@@ -1747,14 +1982,14 @@ a.btn-flat {
   display: none;
   position: fixed;
   z-index: 80;
-  min-width: 12rem;
-  margin-top: 0.25rem;
-  border-radius: 0.375rem;
+  min-width: 13rem;
+  margin-top: 0.35rem;
+  border-radius: 0.75rem;
   border: 1px solid var(--color-border);
   background: var(--color-surface);
-  padding: 0.25rem 0;
+  padding: 0.35rem;
   box-shadow: var(--shadow-overlay);
-  padding-inline-start: 0;
+  padding-inline-start: 0.35rem;
   list-style: none;
 }
 .dropdown-content.show { display: block; }
@@ -1763,15 +1998,26 @@ a.btn-flat {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.5rem;
   font-size: 0.875rem;
   color: var(--color-ink);
+  transition: background-color 0.12s ease, color 0.12s ease;
 }
-.dropdown-content li > a:hover { background: var(--color-surface-muted); }
+.dropdown-content li > a .material-icons {
+  font-size: 18px;
+  color: var(--color-ink-muted);
+}
+.dropdown-content li > a:hover {
+  background: var(--color-surface-muted);
+}
+.dropdown-content li > a:hover .material-icons {
+  color: var(--color-primary);
+}
 .dropdown-content li.divider {
   height: 1px;
-  margin: 0.25rem 0;
-  background: var(--color-border);
+  margin: 0.3rem 0.25rem;
+  background: var(--color-border-subtle);
 }
 
 .tabs {
@@ -1781,7 +2027,7 @@ a.btn-flat {
   border-bottom: 1px solid var(--color-border);
   padding-inline-start: 0;
   list-style: none;
-  margin: 0 0 1rem;
+  margin: 0 0 1.25rem;
 }
 .tabs.bom-tabs {
   margin-bottom: 1.25rem;
@@ -1792,19 +2038,29 @@ a.btn-flat {
 .tabs .tab a {
   display: inline-flex;
   align-items: center;
-  padding: 0.625rem 1rem;
+  gap: 0.45rem;
+  padding: 0.65rem 1rem;
+  border-radius: 0.5rem 0.5rem 0 0;
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--color-ink-muted);
   border-bottom: 2px solid transparent;
   text-decoration: none;
   white-space: nowrap;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
-.tabs .tab a.active,
+.tabs .tab a .material-icons {
+  font-size: 18px;
+}
 .tabs .tab a:hover {
+  color: var(--color-ink);
+  background: var(--color-surface-muted);
+}
+.tabs .tab a.active {
   color: var(--color-primary);
+  font-weight: 600;
   border-bottom-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary-light) 55%, transparent);
 }
 .tabs-fixed-width .tab {
   flex: 1 0 auto;
@@ -1817,7 +2073,7 @@ a.btn-flat {
 
 .collection {
   border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
   background: var(--color-surface);
   box-shadow: var(--shadow-panel);
   padding-inline-start: 0;
@@ -1825,18 +2081,24 @@ a.btn-flat {
   overflow: hidden;
 }
 .collection-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   padding: 0.875rem 1.25rem;
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface-sunken);
 }
 .collection-header h5 {
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   font-size: 0.9375rem;
   font-weight: 600;
   color: var(--color-ink);
 }
 .collection-item {
-  padding: 1rem 1.25rem;
+  padding: 1.125rem 1.25rem;
   border-bottom: 1px solid var(--color-border-subtle);
 }
 .collection-item:last-child { border-bottom: 0; }
@@ -1849,7 +2111,7 @@ a.btn-flat {
 
 .collapsible {
   border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
   background: var(--color-surface);
   box-shadow: var(--shadow-panel);
   padding-inline-start: 0;
@@ -1859,11 +2121,21 @@ a.btn-flat {
 .collapsible-header {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
   padding: 0.875rem 1.25rem;
   cursor: pointer;
   background: var(--color-surface-muted);
-  font-weight: 500;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--color-ink);
+  transition: background-color 0.15s ease;
+}
+.collapsible-header:hover {
+  background: var(--color-surface-sunken);
+}
+.collapsible-header .material-icons {
+  font-size: 19px;
+  color: var(--color-primary);
 }
 .collapsible-body {
   display: none;
@@ -1974,19 +2246,20 @@ table.treetable tr.selected {
   z-index: 50;
   align-items: center;
   justify-content: center;
-  background: rgb(28 36 29 / 0.4);
+  background: rgb(19 26 22 / 0.45);
+  backdrop-filter: blur(4px);
 }
 .modal.open { display: flex; }
 .modal-content, .modal-footer { background: var(--color-surface); }
 .modal-content {
   max-width: 36rem;
   width: 100%;
-  border-radius: 0.5rem 0.5rem 0 0;
-  padding: 1.25rem;
+  border-radius: 0.875rem 0.875rem 0 0;
+  padding: 1.5rem;
 }
 .modal-footer {
-  border-radius: 0 0 0.5rem 0.5rem;
-  padding: 0.75rem 1.25rem;
+  border-radius: 0 0 0.875rem 0.875rem;
+  padding: 0.875rem 1.5rem;
   text-align: end;
 }
 
@@ -1999,10 +2272,15 @@ input[type="file"] {
   font-size: 0.875rem;
   line-height: 1.25rem;
   color: var(--color-ink);
-  border: 1px solid var(--color-border);
-  border-radius: 0.375rem;
-  background-color: var(--color-surface);
-  padding: 0.375rem 0.5rem;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 0.5rem;
+  background-color: var(--color-surface-muted);
+  padding: 0.45rem 0.65rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+input[type="file"]:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-light);
 }
 
 /* Materialize color utility leftovers → design tokens */

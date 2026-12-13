@@ -35,10 +35,12 @@
                     <td class="bom-num">{{ seller_part.customs_duty_percent }}</td>
                     <td class="bom-num">{{ seller_part.landed_unit_cost|money_amount }}</td>
                     <td>{% if profile.role == 'A' %}
-                        <a href="{% url 'bom:sellerpart-edit' sellerpart_id=seller_part.id %}"><i
-                            class="material-icons green-text text-lighten-1 right">edit</i></a>
-                        <a href="{% url 'bom:sellerpart-delete' sellerpart_id=seller_part.id %}"><i
-                            class="material-icons red-text text-lighten-1 right">delete_forever</i></a>
+                        <div class="bom-row-actions">
+                            <a class="bom-btn-icon" href="{% url 'bom:sellerpart-edit' sellerpart_id=seller_part.id %}" title="{% trans "Edit" %}"><i
+                                class="material-icons" aria-hidden="true">edit</i></a>
+                            <a class="bom-btn-icon-danger" href="{% url 'bom:sellerpart-delete' sellerpart_id=seller_part.id %}" title="{% trans "Delete" %}"><i
+                                class="material-icons" aria-hidden="true">delete</i></a>
+                        </div>
                     {% endif %}</td>
                 </tr>
             {% endfor %}
@@ -54,7 +56,10 @@
     });
 </script>
 {% else %}
-<div class="center-align" style="padding: 10vh 0;">
-    <i>{% trans "No seller has been specified." %}</i>
+<div class="bom-empty">
+    <div class="bom-empty-stack">
+        <span class="bom-empty-icon" aria-hidden="true"><i class="material-icons">storefront</i></span>
+        <span>{% trans "No seller has been specified." %}</span>
+    </div>
 </div>
 {% endif %}

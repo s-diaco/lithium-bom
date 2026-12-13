@@ -24,7 +24,8 @@
                 </div>
             {% endif %}
             <div class="bom-panel-pad">
-                <header class="mb-5 border-b border-border-subtle pb-4">
+                <header class="mb-5 flex items-center gap-3 border-b border-border-subtle pb-4">
+                    <span class="bom-icon-badge" aria-hidden="true"><i class="material-icons">add_circle</i></span>
                     <h1 class="mb-0 text-xl font-semibold text-ink">{% trans "New Material" %}</h1>
                 </header>
 
@@ -61,7 +62,7 @@
                     </div>
 
                     <section class="mb-4 border-t border-border-subtle pt-4" id="create-part-seller-section">
-                        <h2 class="mb-3 text-base font-semibold text-ink">{% trans "Seller Part" %}</h2>
+                        <h2 class="mb-3 flex items-center gap-2 text-base font-semibold text-ink"><span class="bom-icon-badge-sm" aria-hidden="true"><i class="material-icons">storefront</i></span>{% trans "Seller Part" %}</h2>
                         <div class="row gap-y-3" id="create-part-seller-identity">
                             {{ seller_form.non_field_errors }}
                             {{ seller_part_form.non_field_errors }}
@@ -70,7 +71,7 @@
                             {{ seller_form.name.errors }}
                             {{ seller_form.name|bom_form:'m6 s12' }}
                         </div>
-                        <h3 class="mb-3 mt-4 text-sm font-semibold text-ink">{% trans "Price" %}</h3>
+                        <h3 class="mb-3 mt-4 flex items-center gap-1.5 text-sm font-semibold text-ink"><i class="material-icons bom-icon-sm text-primary" aria-hidden="true">payments</i>{% trans "Price" %}</h3>
                         <div class="row gap-y-3">
                             {{ seller_part_form.currency.errors }}
                             {{ seller_part_form.currency|bom_form:'m3 s6' }}
@@ -87,8 +88,8 @@
                     </section>
 
                     <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-4">
-                        <a href="javascript:history.back()" class="bom-btn-ghost">{% trans "Cancel" %}</a>
-                        <button class="bom-btn-primary" type="submit" name="action">{% trans "Save" %}</button>
+                        <a href="javascript:history.back()" class="bom-btn-ghost"><i class="material-icons" aria-hidden="true">close</i>{% trans "Cancel" %}</a>
+                        <button class="bom-btn-primary" type="submit" name="action"><i class="material-icons" aria-hidden="true">save</i>{% trans "Save" %}</button>
                     </div>
                     <label class="hidden" id="organizationName">{% trans organization.name %}</label>
                     <label class="hidden" id="currencyText">{{ organization.currency|currency_label }}</label>

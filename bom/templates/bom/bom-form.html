@@ -15,9 +15,9 @@
     <form name="seller" action="{{ action }}" method="post" class="bom-panel-pad">
         {% csrf_token %}
         {{ form|bom_form:'m6 s12' }}
-        <div class="mt-4 flex justify-between">
-            <a href="javascript:history.back()" class="bom-btn-ghost">{% trans "Cancel" %}</a>
-            <button class="bom-btn-primary" type="submit" name="action">{% trans "Save" %}</button>
+        <div class="mt-5 flex justify-between border-t border-border-subtle pt-4">
+            <a href="javascript:history.back()" class="bom-btn-ghost"><i class="material-icons" aria-hidden="true">close</i>{% trans "Cancel" %}</a>
+            <button class="bom-btn-primary" type="submit" name="action"><i class="material-icons" aria-hidden="true">save</i>{% trans "Save" %}</button>
         </div>
     </form>
     </div>

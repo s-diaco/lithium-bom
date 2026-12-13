@@ -5,34 +5,34 @@
         data-label-light="{% trans "Switch to light theme" %}"
         aria-label="{% trans "Switch to dark theme" %}"
         title="{% trans "Switch to dark theme" %}">
-    <i class="material-icons text-base" data-icon-when-light aria-hidden="true">dark_mode</i>
-    <i class="material-icons text-base" data-icon-when-dark aria-hidden="true">light_mode</i>
+    <i class="material-icons bom-icon-md" data-icon-when-light aria-hidden="true">dark_mode</i>
+    <i class="material-icons bom-icon-md" data-icon-when-dark aria-hidden="true">light_mode</i>
     <span class="bom-nav-icon-label">{% trans "Theme" %}</span>
 </button>
 {% if user.is_authenticated %}
     <div class="bom-nav-account relative" x-data="{ open: false }">
         <button type="button" class="bom-nav-link bom-nav-account-trigger" @click="open = !open" aria-haspopup="true" :aria-expanded="open.toString()" title="{{ user.username }}">
-            <i class="material-icons text-base">account_circle</i>
+            <i class="material-icons bom-icon-md" aria-hidden="true">account_circle</i>
             <span class="bom-nav-account-name">{{ user.username }}</span>
-            <i class="material-icons text-base bom-nav-account-caret">arrow_drop_down</i>
+            <i class="material-icons bom-icon-sm bom-nav-account-caret" aria-hidden="true">expand_more</i>
         </button>
         <div x-show="open" x-cloak @click.outside="open = false" class="bom-dropdown bom-dropdown-end">
             {% if user.is_superuser %}
                 <a href="/admin/" target="_blank" rel="noopener noreferrer">
-                    <i class="material-icons text-base">admin_panel_settings</i>{% trans "Admin" %}
+                    <i class="material-icons" aria-hidden="true">admin_panel_settings</i>{% trans "Admin" %}
                 </a>
             {% endif %}
             <form method="post" action="{% url 'logout' %}">
                 {% csrf_token %}
                 <button type="submit">
-                    <i class="material-icons text-base">logout</i>{% trans "logout" %}
+                    <i class="material-icons" aria-hidden="true">logout</i>{% trans "logout" %}
                 </button>
             </form>
         </div>
     </div>
 {% else %}
     <div class="bom-nav-account">
-        <a class="bom-nav-link" title="login" href="{% url 'login' %}">{% trans "Log in" %}</a>
-        <a class="bom-nav-link" title="register" href="{% url 'signup' %}">{% trans "Register" %}</a>
+        <a class="bom-nav-link" title="login" href="{% url 'login' %}"><i class="material-icons bom-icon-sm" aria-hidden="true">login</i>{% trans "Log in" %}</a>
+        <a class="bom-nav-link" title="register" href="{% url 'signup' %}"><i class="material-icons bom-icon-sm" aria-hidden="true">person_add</i>{% trans "Register" %}</a>
     </div>
 {% endif %}

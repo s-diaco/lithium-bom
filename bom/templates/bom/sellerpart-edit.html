@@ -18,7 +18,10 @@
         {% if profile.role == 'A' %}
         <div class="bom-panel-pad mx-auto max-w-2xl">
             <header class="mb-6 border-b border-border-subtle pb-5">
-                <h1 class="mb-2 text-xl font-semibold text-ink">{% trans "Edit Seller Part" %}</h1>
+                <div class="mb-2 flex items-center gap-3">
+                    <span class="bom-icon-badge" aria-hidden="true"><i class="material-icons">storefront</i></span>
+                    <h1 class="mb-0 text-xl font-semibold text-ink">{% trans "Edit Seller Part" %}</h1>
+                </div>
                 <p class="mb-0 text-sm text-ink-muted">
                     <a class="font-medium" dir="ltr" href="{% url 'bom:part-info' part_id=part.id %}?tab_anchor=sourcing">{{ part.full_part_number }}</a>
                     {% if part.description %}
@@ -45,7 +48,7 @@
                 {{ seller_part_form.non_field_errors }}
 
                 <section class="mb-6">
-                    <h2 class="mb-4 text-base font-semibold text-ink">{% trans "Seller" %}</h2>
+                    <h2 class="mb-4 flex items-center gap-2 text-base font-semibold text-ink"><span class="bom-icon-badge-sm" aria-hidden="true"><i class="material-icons">storefront</i></span>{% trans "Seller" %}</h2>
                     <div class="row gap-y-5">
                         {{ seller_part_form.seller_part_number|bom_form:'m6 s12' }}
                         {{ seller_form.name|bom_form:'m6 s12' }}
@@ -53,7 +56,7 @@
                 </section>
 
                 <section class="mb-6 border-t border-border-subtle pt-6">
-                    <h2 class="mb-4 text-base font-semibold text-ink">{% trans "Price" %}</h2>
+                    <h2 class="mb-4 flex items-center gap-2 text-base font-semibold text-ink"><span class="bom-icon-badge-sm" aria-hidden="true"><i class="material-icons">payments</i></span>{% trans "Price" %}</h2>
                     <div class="row gap-y-5">
                         {{ seller_part_form.currency|bom_form:'m6 s12' }}
                         {{ seller_part_form.unit_cost|bom_form:'m6 s12' }}
@@ -68,8 +71,8 @@
                 </section>
 
                 <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-5">
-                    <a href="{% url 'bom:part-info' part_id=part.id %}?tab_anchor=sourcing" class="bom-btn-ghost">{% trans "Cancel" %}</a>
-                    <button class="bom-btn-primary" type="submit" name="action">{% trans "Save" %}</button>
+                    <a href="{% url 'bom:part-info' part_id=part.id %}?tab_anchor=sourcing" class="bom-btn-ghost"><i class="material-icons" aria-hidden="true">close</i>{% trans "Cancel" %}</a>
+                    <button class="bom-btn-primary" type="submit" name="action"><i class="material-icons" aria-hidden="true">save</i>{% trans "Save" %}</button>
                 </div>
             </form>
         </div>
