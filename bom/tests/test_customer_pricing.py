@@ -2072,12 +2072,13 @@ class TestCustomerPricing(TransactionTestCase):
     def _revision_line(self, part_revision):
         if part_revision is None:
             return "-"
+        labeled = f"Rev: {part_revision.revision}"
         if part_revision.description:
-            return f"{part_revision.revision} · {part_revision.description}"
-        return part_revision.revision
+            return f"{labeled} · {part_revision.description}"
+        return labeled
 
     def test_saved_price_surfaces_show_revision_inline(self):
-        """Customer-info, part Customers tab, and peer list show revision · description."""
+        """Customer-info, part Customers tab, and peer list show Rev: <rev> · description."""
         rev = self.part.latest()
         rev.revision = "A"
         rev.description = "Priced revision line"

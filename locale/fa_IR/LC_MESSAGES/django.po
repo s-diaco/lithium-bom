@@ -1056,6 +1056,10 @@ msgstr "نوع محصول"
 msgid "Revision: %(rev)s"
 msgstr "ورژن: %(rev)s"
 
+#, python-format
+msgid "Rev: %(rev)s"
+msgstr "ورژن: %(rev)s"
+
 msgid "Deactivate"
 msgstr "غیرفعال کردن"
 
