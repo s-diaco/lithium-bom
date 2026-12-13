@@ -27,7 +27,7 @@
                     <a href="{% url 'bom:customer-info' customer_id=row.customer.id %}" onclick="event.stopPropagation();">{{ row.customer.name }}</a>
                     <div class="text-sm opacity-70">
                         {% if row.part_revision %}
-                            {{ row.part_revision.revision }}{% if row.part_revision.description %} · {{ row.part_revision.description }}{% endif %}
+                            {% blocktrans with rev=row.part_revision.revision %}Rev: {{ rev }}{% endblocktrans %}{% if row.part_revision.description %} · {{ row.part_revision.description }}{% endif %}
                         {% else %}
                             -
                         {% endif %}
