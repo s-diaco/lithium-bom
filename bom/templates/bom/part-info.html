@@ -127,7 +127,7 @@
                             </div>
                             <div class="row">
                                 <div class="col s4 l2 text-right text-ink-muted" style="padding-left: 0px;">{% trans "Material Type" %}:</div>
-                                <div id="specs-material-type" class="col s8 l10"><span class="bom-chip"><i class="material-icons printer-hide" aria-hidden="true">{% if part_revision.is_product %}inventory_2{% else %}science{% endif %}</i>{% if part_revision.product_type %}{% trans part_revision.product_type.name %}{% elif part_revision.material %}{{ part_revision.material }}{% else %}-{% endif %}</span></div>
+                                <div id="specs-material-type" class="col s8 l10">{% if part_revision.product_type %}<span class="bom-chip">{% trans part_revision.product_type.name %}<i class="material-icons printer-hide order-first" aria-hidden="true">{% if part_revision.is_product %}inventory_2{% else %}science{% endif %}</i></span>{% elif part_revision.material %}<span class="bom-chip">{{ part_revision.material }}<i class="material-icons printer-hide order-first" aria-hidden="true">{% if part_revision.is_product %}inventory_2{% else %}science{% endif %}</i></span>{% else %}-{% endif %}</div>
                             </div>
                             {% if part_revision.is_product %}
                             <div class="row">
