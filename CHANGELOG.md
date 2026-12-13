@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.5.0](https://github.com/s-diaco/lithium-bom/compare/v3.4.0...v3.5.0) (2026-12-13)
+
+
+### Features
+
+* bust browser cache with ManifestStaticFilesStorage and Caddy immutable headers ([#244](https://github.com/s-diaco/lithium-bom/issues/244)) ([03ee5eb](https://github.com/s-diaco/lithium-bom/commit/03ee5eb7b5a8b3dce5b9db612dc379bd5092e4bb))
+* modernize UI styling and expand iconography ([#243](https://github.com/s-diaco/lithium-bom/issues/243)) ([70a082a](https://github.com/s-diaco/lithium-bom/commit/70a082a53510706f7f061e5f917f0ac8b81a039f))
+* show revision on customer price lists ([#240](https://github.com/s-diaco/lithium-bom/issues/240)) ([f82c3d3](https://github.com/s-diaco/lithium-bom/commit/f82c3d3cbf1d5fbd2a7d1142b33eff12a51b46c2))
+
+
+### Bug Fixes
+
+* label customer price revision as Rev ([#242](https://github.com/s-diaco/lithium-bom/issues/242)) ([6f89189](https://github.com/s-diaco/lithium-bom/commit/6f89189e40423bb21b619f1730e40d4be7f999df))
+
 ## [3.4.0](https://github.com/s-diaco/lithium-bom/compare/v3.3.3...v3.4.0) (2026-11-29)
 
 
