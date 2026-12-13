@@ -25,6 +25,13 @@
                 data-source="peer">
                 <td class="text-normal td-med text-center">
                     <a href="{% url 'bom:customer-info' customer_id=row.customer.id %}" onclick="event.stopPropagation();">{{ row.customer.name }}</a>
+                    <div class="text-sm opacity-70">
+                        {% if row.part_revision %}
+                            {{ row.part_revision.revision }}{% if row.part_revision.description %} · {{ row.part_revision.description }}{% endif %}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </div>
                 </td>
                 <td class="text-normal td-med text-center">{{ row.base_cost|money_amount|default:"-" }}</td>
                 <td class="text-normal td-med text-center">{{ row.profit_percent|floatformat:0 }}</td>

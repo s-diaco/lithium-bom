@@ -382,6 +382,13 @@
                                 <tr>
                                     <td class="text-normal td-med">
                                         <a href="{% url 'bom:customer-info' customer_id=row.customer.id %}">{{ row.customer.name }}</a>
+                                        <div class="text-sm opacity-70">
+                                            {% if row.part_revision %}
+                                                {{ row.part_revision.revision }}{% if row.part_revision.description %} · {{ row.part_revision.description }}{% endif %}
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </div>
                                     </td>
                                     <td class="text-normal td-med">{{ row.base_cost|money_amount|default:"-" }}</td>
                                     <td class="text-normal td-med">{{ row.profit_percent }}</td>
